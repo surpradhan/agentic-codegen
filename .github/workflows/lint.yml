@@ -97,8 +97,8 @@ jobs:
 
     - name: Check requirements
       run: |
-        # Verify requirements.txt has no duplicates
-        sort requirements.txt | uniq -d > /tmp/duplicates.txt
+        # Verify requirements.txt has no duplicates (skip blank lines and comments)
+        grep -v "^#\|^[[:space:]]*$" requirements.txt | awk -F'[>=<!]' '{print $1}' | sed 's/[[:space:]]//g' | sort | uniq -d > /tmp/duplicates.txt
         if [ -s /tmp/duplicates.txt ]; then
           echo "Duplicate dependencies found:"
           cat /tmp/duplicates.txt
