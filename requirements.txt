@@ -1,0 +1,29 @@
+# Agentic Code Generator - Core Runtime Dependencies
+# Python 3.9+ required
+# Note: pyproject.toml is the source of truth; this file is kept for compatibility
+
+# LLM API Providers
+groq>=0.4.0,<1.0.0              # Primary LLM provider (fastest/cheapest)
+openai>=1.0.0,<2.0.0             # OpenAI API client (GPT models)
+anthropic>=0.7.0,<1.0.0          # Anthropic API client (Claude models)
+
+# Web Interface
+gradio>=4.0.0,<5.0.0             # Web UI framework for demo interface
+
+# Configuration & Utilities
+python-dotenv>=0.19.0,<1.0.0     # Environment variable management
+pydantic>=2.0.0,<3.0.0           # Data validation using Python type annotations
+psutil>=5.9.0,<6.0.0             # System and process utilities
+requests>=2.28.0,<3.0.0          # HTTP library for API calls
+
+# Database & Persistence (Phase 2)
+sqlalchemy>=2.0.0,<3.0.0          # SQL toolkit and ORM
+psycopg2-binary>=2.9.0,<3.0.0    # PostgreSQL database adapter
+alembic>=1.10.0,<2.0.0            # Database migration tool
+
+# Async Support (Phase 2)
+aiofiles>=23.0.0,<24.0.0          # Async file I/O
+
+# Note: Standard library modules (ast, difflib, json, re, os, sys, logging, pathlib,
+# datetime, typing, dataclasses, enum, argparse, etc.) are NOT listed as they are
+# built-in to Python and should never be in requirements.txt

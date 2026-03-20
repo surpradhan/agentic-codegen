@@ -1,0 +1,106 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ['3.9', '3.10', '3.11']
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        enable-cache: true
+        cache-dependency-glob: "uv.lock"
+
+    - name: Set up Python ${{ matrix.python-version }}
+      run: uv python install ${{ matrix.python-version }}
+
+    - name: Install system dependencies
+      run: |
+        if [ "$RUNNER_OS" == "Linux" ]; then
+          sudo apt-get update
+          sudo apt-get install -y clang llvm rustc golang-go
+        elif [ "$RUNNER_OS" == "macOS" ]; then
+          brew install llvm rust golang
+        fi
+      shell: bash
+
+    - name: Install Python dependencies
+      run: uv sync --dev
+
+    - name: Check code style with black
+      run: uv run black --check agentic_codegen tests
+
+    - name: Check import sorting with isort
+      run: uv run isort --check-only agentic_codegen tests
+
+    - name: Lint with flake8
+      run: |
+        uv run flake8 agentic_codegen tests --count --select=E9,F63,F7,F82 --show-source --statistics
+        uv run flake8 agentic_codegen tests --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
+
+    - name: Type check with mypy
+      run: uv run mypy agentic_codegen --ignore-missing-imports
+
+    - name: Security check with bandit
+      run: uv run bandit -r agentic_codegen -ll
+
+    - name: Run unit tests with pytest
+      run: uv run pytest tests/ -v --cov=agentic_codegen --cov-report=xml --cov-report=term-missing
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+
+    - name: Generate test report
+      if: always()
+      run: uv pip install pytest-html && uv run pytest tests/ --html=report.html --self-contained-html || true
+
+    - name: Upload test report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-report-${{ matrix.os }}-${{ matrix.python-version }}
+        path: report.html
+
+  build-check:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        enable-cache: true
+
+    - name: Set up Python
+      run: uv python install 3.11
+
+    - name: Install dependencies
+      run: uv sync
+
+    - name: Build distribution
+      run: uv build
+
+    - name: Check distribution
+      run: |
+        uv pip install twine
+        twine check dist/*
