@@ -6,6 +6,7 @@ async operations, and type safety.
 
 import asyncio
 import os
+import time
 from typing import Any, Dict
 
 import pytest
@@ -15,8 +16,7 @@ from agentic_codegen.cache import CodeAnalysisCache, LRUCache
 from agentic_codegen.db import Database, get_db, init_db
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
-from agentic_codegen.types.agent_types import CodeAnalysis, AgentResult, ValidationResult
-
+from agentic_codegen.types.agent_types import AgentResult, CodeAnalysis, ValidationResult
 
 # ============================================================================
 # Database Tests (Task 2.3)
@@ -357,7 +357,7 @@ class TestMetricsCollection:
 
         with collector.timer("test_timer"):
             # Simulate some work
-            pass
+            time.sleep(0.001)
 
         stats = collector.get_metric_stats("test_timer")
         assert stats is not None

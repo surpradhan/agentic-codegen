@@ -5,14 +5,12 @@ Tests the provider interface, statistics tracking, router selection logic,
 and multi-provider failover.
 """
 
+from unittest.mock import MagicMock, Mock, patch
+
 import pytest
-from unittest.mock import Mock, patch, MagicMock
-from agentic_codegen.utils.llm_router import (
-    ProviderStats,
-    LLMProvider,
-    LLMRouter,
-)
-from agentic_codegen.utils.exceptions import ModelError, APIError
+
+from agentic_codegen.utils.exceptions import APIError, ModelError
+from agentic_codegen.utils.llm_router import LLMProvider, LLMRouter, ProviderStats
 
 
 class TestProviderStats:
@@ -166,10 +164,11 @@ class TestLLMRouter:
         }
 
         # Mock the provider classes
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider') as mock_anthropic_class:
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch(
+            "agentic_codegen.utils.llm_router.AnthropicProvider"
+        ) as mock_anthropic_class:
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
             mock_anthropic_class.return_value = mock_providers["anthropic"]
@@ -184,10 +183,11 @@ class TestLLMRouter:
         """Test that router raises error if no providers available."""
         config = {}  # No API keys
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider') as mock_anthropic_class:
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch(
+            "agentic_codegen.utils.llm_router.AnthropicProvider"
+        ) as mock_anthropic_class:
             # All providers fail to initialize
             mock_groq_class.side_effect = Exception("No API key")
             mock_openai_class.side_effect = Exception("No API key")
@@ -227,10 +227,11 @@ class TestLLMRouter:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider') as mock_anthropic_class:
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch(
+            "agentic_codegen.utils.llm_router.AnthropicProvider"
+        ) as mock_anthropic_class:
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
             mock_anthropic_class.side_effect = Exception("No key")
@@ -249,10 +250,9 @@ class TestLLMRouter:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
 
@@ -273,10 +273,9 @@ class TestLLMRouter:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
 
@@ -295,10 +294,9 @@ class TestLLMRouter:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
 
@@ -321,10 +319,9 @@ class TestLLMRouter:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.return_value = mock_providers["openai"]
 
@@ -350,25 +347,18 @@ class TestLLMRouterIntegration:
             "GROQ_API_KEY": "test-groq-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider'), \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ), patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
 
             router = LLMRouter(config)
 
             # Mock the chat_complete method
-            router.providers["groq"].chat_complete = Mock(
-                return_value="Mock response from Groq"
-            )
+            router.providers["groq"].chat_complete = Mock(return_value="Mock response from Groq")
 
             messages = [{"role": "user", "content": "Hello"}]
-            result = router.route_and_call(
-                "groq/mixtral-8x7b-32768",
-                messages,
-                temperature=0.7
-            )
+            result = router.route_and_call("groq/mixtral-8x7b-32768", messages, temperature=0.7)
 
             assert result == "Mock response from Groq"
             router.providers["groq"].chat_complete.assert_called_once()
@@ -379,20 +369,16 @@ class TestLLMRouterIntegration:
             "GROQ_API_KEY": "test-groq-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             mock_groq_class.return_value = mock_providers["groq"]
             mock_openai_class.side_effect = Exception("No key")
 
             router = LLMRouter(config)
 
             with pytest.raises(ModelError) as exc_info:
-                router.route_and_call(
-                    "openai/gpt-4",
-                    [{"role": "user", "content": "Hello"}]
-                )
+                router.route_and_call("openai/gpt-4", [{"role": "user", "content": "Hello"}])
             assert "Provider openai not available" in str(exc_info.value)
 
     def test_multiple_provider_stats_tracking(self, mock_providers):
@@ -402,10 +388,9 @@ class TestLLMRouterIntegration:
             "OPENAI_API_KEY": "test-openai-key",
         }
 
-        with patch('agentic_codegen.utils.llm_router.GroqProvider') as mock_groq_class, \
-             patch('agentic_codegen.utils.llm_router.OpenAIProvider') as mock_openai_class, \
-             patch('agentic_codegen.utils.llm_router.AnthropicProvider'):
-
+        with patch("agentic_codegen.utils.llm_router.GroqProvider") as mock_groq_class, patch(
+            "agentic_codegen.utils.llm_router.OpenAIProvider"
+        ) as mock_openai_class, patch("agentic_codegen.utils.llm_router.AnthropicProvider"):
             groq_provider = mock_providers["groq"]
             openai_provider = mock_providers["openai"]
 

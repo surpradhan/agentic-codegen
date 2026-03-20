@@ -8,11 +8,14 @@ This module provides:
 - Helper utilities for mocking external dependencies
 """
 
-import pytest
-import time
 import logging
-from unittest.mock import Mock, MagicMock, patch
-from typing import Dict, List, Any, Optional
+import time
+from typing import Any, Dict, List, Optional
+from unittest.mock import MagicMock, Mock, patch
+
+import pytest
+
+from agentic_codegen.utils.llm_router import ProviderStats
 
 # Configure logging for tests
 logging.basicConfig(level=logging.DEBUG)
@@ -21,6 +24,7 @@ logging.basicConfig(level=logging.DEBUG)
 # ============================================================================
 # Mock LLM Providers for Testing
 # ============================================================================
+
 
 class MockGroqProvider:
     """Mock Groq provider for testing."""
@@ -31,7 +35,7 @@ class MockGroqProvider:
         self.api_key = api_key or "mock-groq-key"
         self.call_count = 0
         self.fail_on_call = fail_on_call
-        self.stats = MagicMock()
+        self.stats = ProviderStats(provider_name="groq")
 
     def chat_complete(
         self,
@@ -48,11 +52,7 @@ class MockGroqProvider:
 
         return {
             "choices": [
-                {
-                    "message": {
-                        "content": f"Mock response from Groq (call #{self.call_count})"
-                    }
-                }
+                {"message": {"content": f"Mock response from Groq (call #{self.call_count})"}}
             ]
         }
 
@@ -64,9 +64,16 @@ class MockGroqProvider:
         """Return provider statistics."""
         return {
             "provider": "groq",
-            "success_rate": 95.0,
-            "avg_latency": 0.5,
+            "successful_calls": self.stats.successful_calls,
+            "failed_calls": self.stats.failed_calls,
+            "success_rate": self.stats.success_rate,
+            "avg_latency": self.stats.average_latency,
+            "is_healthy": self.stats.is_healthy,
         }
+
+    def reset_stats(self) -> None:
+        """Reset provider statistics."""
+        self.stats.reset()
 
 
 class MockOpenAIProvider:
@@ -78,7 +85,7 @@ class MockOpenAIProvider:
         self.api_key = api_key or "mock-openai-key"
         self.call_count = 0
         self.fail_on_call = fail_on_call
-        self.stats = MagicMock()
+        self.stats = ProviderStats(provider_name="openai")
 
     def chat_complete(
         self,
@@ -95,11 +102,7 @@ class MockOpenAIProvider:
 
         return {
             "choices": [
-                {
-                    "message": {
-                        "content": f"Mock response from OpenAI (call #{self.call_count})"
-                    }
-                }
+                {"message": {"content": f"Mock response from OpenAI (call #{self.call_count})"}}
             ]
         }
 
@@ -111,9 +114,16 @@ class MockOpenAIProvider:
         """Return provider statistics."""
         return {
             "provider": "openai",
-            "success_rate": 99.0,
-            "avg_latency": 1.0,
+            "successful_calls": self.stats.successful_calls,
+            "failed_calls": self.stats.failed_calls,
+            "success_rate": self.stats.success_rate,
+            "avg_latency": self.stats.average_latency,
+            "is_healthy": self.stats.is_healthy,
         }
+
+    def reset_stats(self) -> None:
+        """Reset provider statistics."""
+        self.stats.reset()
 
 
 class MockAnthropicProvider:
@@ -142,11 +152,7 @@ class MockAnthropicProvider:
 
         return {
             "choices": [
-                {
-                    "message": {
-                        "content": f"Mock response from Anthropic (call #{self.call_count})"
-                    }
-                }
+                {"message": {"content": f"Mock response from Anthropic (call #{self.call_count})"}}
             ]
         }
 
@@ -199,10 +205,9 @@ def mock_providers():
 @pytest.fixture
 def mock_system_calls():
     """Mock system calls for isolated testing."""
-    with patch("os.system") as mock_os_system, \
-         patch("subprocess.run") as mock_subprocess, \
-         patch("subprocess.check_output") as mock_check_output:
-
+    with patch("os.system") as mock_os_system, patch("subprocess.run") as mock_subprocess, patch(
+        "subprocess.check_output"
+    ) as mock_check_output:
         mock_os_system.return_value = 0
         mock_subprocess.return_value = MagicMock(returncode=0, stdout="", stderr="")
         mock_check_output.return_value = b"success"
@@ -279,18 +284,10 @@ def mock_api_keys():
 
 def pytest_configure(config):
     """Configure pytest with custom markers."""
-    config.addinivalue_line(
-        "markers", "unit: mark test as a unit test"
-    )
-    config.addinivalue_line(
-        "markers", "integration: mark test as an integration test"
-    )
-    config.addinivalue_line(
-        "markers", "slow: mark test as slow running"
-    )
-    config.addinivalue_line(
-        "markers", "mock_api: mark test as requiring mocked API calls"
-    )
+    config.addinivalue_line("markers", "unit: mark test as a unit test")
+    config.addinivalue_line("markers", "integration: mark test as an integration test")
+    config.addinivalue_line("markers", "slow: mark test as slow running")
+    config.addinivalue_line("markers", "mock_api: mark test as requiring mocked API calls")
 
 
 # ============================================================================
@@ -298,10 +295,7 @@ def pytest_configure(config):
 # ============================================================================
 
 
-def create_mock_message(
-    role: str = "assistant",
-    content: str = "Mock response"
-) -> Dict[str, str]:
+def create_mock_message(role: str = "assistant", content: str = "Mock response") -> Dict[str, str]:
     """Create a mock LLM message."""
     return {
         "role": role,
@@ -310,9 +304,7 @@ def create_mock_message(
 
 
 def create_mock_api_response(
-    content: str = "Mock response",
-    finish_reason: str = "stop",
-    model: str = "gpt-4"
+    content: str = "Mock response", finish_reason: str = "stop", model: str = "gpt-4"
 ) -> Dict[str, Any]:
     """Create a mock LLM API response."""
     return {

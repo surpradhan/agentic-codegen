@@ -5,16 +5,12 @@ Tests language-specific code generation, compilation, and execution
 without depending on external compilers (uses mocks).
 """
 
-import pytest
-from unittest.mock import Mock, patch, MagicMock
 from pathlib import Path
+from unittest.mock import MagicMock, Mock, patch
 
-from agentic_codegen.languages import (
-    TargetLanguageHandler,
-    CppHandler,
-    RustHandler,
-    GoHandler,
-)
+import pytest
+
+from agentic_codegen.languages import CppHandler, GoHandler, RustHandler, TargetLanguageHandler
 
 
 class TestCppHandler:
@@ -69,7 +65,7 @@ class TestCppHandler:
         assert isinstance(pattern, str)
         assert "error" in pattern or "warning" in pattern
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_validate_syntax_valid(self, mock_run, cpp_handler):
         """Test syntax validation with valid code."""
         mock_run.return_value = MagicMock(returncode=0, stderr="")
@@ -80,7 +76,7 @@ class TestCppHandler:
         assert is_valid is True
         assert errors == []
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_validate_syntax_invalid(self, mock_run, cpp_handler):
         """Test syntax validation with invalid code."""
         error_msg = "main.cpp:1:10: error: expected '}'\n"
@@ -92,7 +88,7 @@ class TestCppHandler:
         assert is_valid is False
         assert len(errors) > 0
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_compile_and_execute_success(self, mock_run, cpp_handler):
         """Test successful compilation and execution."""
         # First call: compilation
@@ -105,13 +101,13 @@ class TestCppHandler:
         code = "int main() { std::cout << 42; return 0; }"
         result = cpp_handler.compile_and_execute(code)
 
-        assert result['success'] is True
-        assert result['output'] == "42\n"
-        assert result['error'] == ""
-        assert result['compilation_time'] > 0
-        assert result['execution_time'] > 0
+        assert result["success"] is True
+        assert result["output"] == "42\n"
+        assert result["error"] == ""
+        assert result["compilation_time"] > 0
+        assert result["execution_time"] > 0
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_compile_and_execute_compilation_failure(self, mock_run, cpp_handler):
         """Test compilation failure."""
         error_msg = "main.cpp:1:0: error: 'invalid syntax'\n"
@@ -122,21 +118,22 @@ class TestCppHandler:
         code = "invalid code here"
         result = cpp_handler.compile_and_execute(code)
 
-        assert result['success'] is False
-        assert "error" in result['error'].lower()
-        assert result['execution_time'] == 0
+        assert result["success"] is False
+        assert "error" in result["error"].lower()
+        assert result["execution_time"] == 0
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_compile_and_execute_execution_timeout(self, mock_run, cpp_handler):
         """Test execution timeout."""
         import subprocess
+
         mock_run.side_effect = subprocess.TimeoutExpired("cmd", 30)
 
         code = "int main() { while(1); }"
         result = cpp_handler.compile_and_execute(code, timeout=30)
 
-        assert result['success'] is False
-        assert "timeout" in result['error'].lower()
+        assert result["success"] is False
+        assert "timeout" in result["error"].lower()
 
     def test_generate_sample_code(self, cpp_handler):
         """Test sample code generation."""
@@ -257,13 +254,13 @@ class TestLanguageHandlerBenchmarking:
         # Mock compile_and_execute to return controlled results
         def mock_execute(code, timeout=30, test_input=None):
             return {
-                'success': True,
-                'output': '55',
-                'error': '',
-                'stderr': '',
-                'compilation_time': 0.1,
-                'execution_time': 0.01,
-                'return_code': 0
+                "success": True,
+                "output": "55",
+                "error": "",
+                "stderr": "",
+                "compilation_time": 0.1,
+                "execution_time": 0.01,
+                "return_code": 0,
             }
 
         handler.compile_and_execute = mock_execute
@@ -274,21 +271,21 @@ class TestLanguageHandlerBenchmarking:
         code = "int main() { return 0; }"
         result = mock_handler.benchmark(code, iterations=3)
 
-        assert 'success' in result
-        assert 'iterations' in result
-        assert 'times' in result
-        assert 'min_time' in result
-        assert 'max_time' in result
-        assert 'avg_time' in result
-        assert 'std_dev' in result
+        assert "success" in result
+        assert "iterations" in result
+        assert "times" in result
+        assert "min_time" in result
+        assert "max_time" in result
+        assert "avg_time" in result
+        assert "std_dev" in result
 
     def test_benchmark_iterations(self, mock_handler):
         """Test benchmark with specific iteration count."""
         code = "int main() { return 0; }"
         result = mock_handler.benchmark(code, iterations=5)
 
-        assert result['iterations'] == 5
-        assert len(result['times']) == 5
+        assert result["iterations"] == 5
+        assert len(result["times"]) == 5
 
 
 class TestMultipleLanguageHandlers:
@@ -303,22 +300,22 @@ class TestMultipleLanguageHandlers:
         ]
 
         required_methods = [
-            'get_language_name',
-            'get_file_extension',
-            'get_system_prompt',
-            'validate_syntax',
-            'compile_and_execute',
-            'get_optimization_flags',
-            'get_error_pattern',
-            'generate_sample_code',
+            "get_language_name",
+            "get_file_extension",
+            "get_system_prompt",
+            "validate_syntax",
+            "compile_and_execute",
+            "get_optimization_flags",
+            "get_error_pattern",
+            "generate_sample_code",
         ]
 
         for handler in handlers:
             for method in required_methods:
-                assert hasattr(handler, method), \
-                    f"{handler.__class__.__name__} missing {method}"
-                assert callable(getattr(handler, method)), \
-                    f"{handler.__class__.__name__}.{method} is not callable"
+                assert hasattr(handler, method), f"{handler.__class__.__name__} missing {method}"
+                assert callable(
+                    getattr(handler, method)
+                ), f"{handler.__class__.__name__}.{method} is not callable"
 
     def test_all_handlers_return_correct_types(self):
         """Test that handlers return correct types."""
@@ -404,26 +401,27 @@ class TestHandlerErrorHandling:
         handler = CppHandler()
 
         # Mock subprocess to raise timeout
-        with patch('subprocess.run') as mock_run:
+        with patch("subprocess.run") as mock_run:
             import subprocess
+
             mock_run.side_effect = subprocess.TimeoutExpired("cmd", 30)
 
             result = handler.compile_and_execute("code", timeout=30)
 
-            assert result['success'] is False
-            assert "timeout" in result['error'].lower()
+            assert result["success"] is False
+            assert "timeout" in result["error"].lower()
 
     def test_cpp_handler_generic_exception(self):
         """Test generic exception handling in C++ handler."""
         handler = CppHandler()
 
-        with patch('subprocess.run') as mock_run:
+        with patch("subprocess.run") as mock_run:
             mock_run.side_effect = RuntimeError("Unexpected error")
 
             result = handler.compile_and_execute("code")
 
-            assert result['success'] is False
-            assert "error" in result.lower() or "success" in result
+            assert result["success"] is False
+            assert "error" in result
 
 
 if __name__ == "__main__":

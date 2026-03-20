@@ -13,23 +13,30 @@ Tests all major features including:
 """
 
 import os
-import sys
-import time
-import tempfile
 import shutil
-import pytest
+import sys
+import tempfile
+import time
 from pathlib import Path
+
+import pytest
 
 # Add project to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from agentic_codegen.core.main import CodeGenerator
 from agentic_codegen.agents.orchestrator import OrchestratorAgent
-from agentic_codegen.utils.run_history import get_run_history_manager
+from agentic_codegen.core.main import CodeGenerator
 from agentic_codegen.utils.collaborative_workspace import get_workspace_manager
 from agentic_codegen.utils.logger import get_logger
+from agentic_codegen.utils.run_history import get_run_history_manager
 
 logger = get_logger(__name__)
+
+# Skip marker for tests that require a live LLM API key
+requires_llm = pytest.mark.skipif(
+    not any(os.environ.get(k) for k in ("GROQ_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY")),
+    reason="requires a live LLM API key (GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY)",
+)
 
 
 class TestAgenticCodeGenerator:
@@ -104,6 +111,7 @@ if __name__ == "__main__":
     print(f"Recursive: {results['recursive']['result']} in {results['recursive']['time']:.4f}s")
 """
 
+    @requires_llm
     def test_basic_conversion(self, generator, test_code_simple):
         """Test basic Python to C++ conversion."""
         logger.info("🧪 Testing basic code conversion...")
@@ -114,12 +122,13 @@ if __name__ == "__main__":
         # Assertions
         assert cpp_code is not None
         assert len(cpp_code) > 0
-        assert metadata['success'] is True
-        assert 'verification_result' in metadata
-        assert 'Outputs match' in metadata['verification_result']
+        assert metadata["success"] is True
+        assert "verification_result" in metadata
+        assert "Outputs match" in metadata["verification_result"]
 
         logger.info("✅ Basic conversion test passed")
 
+    @requires_llm
     def test_complex_conversion(self, generator, test_code_complex):
         """Test complex code conversion with classes and recursion."""
         logger.info("🧪 Testing complex code conversion...")
@@ -130,22 +139,23 @@ if __name__ == "__main__":
         # Assertions
         assert cpp_code is not None
         assert len(cpp_code) > 50  # Complex code should generate substantial output
-        assert metadata['success'] is True
-        assert 'class' in cpp_code.lower() or 'struct' in cpp_code.lower()  # Should handle classes
+        assert metadata["success"] is True
+        assert "class" in cpp_code.lower() or "struct" in cpp_code.lower()  # Should handle classes
 
         logger.info("✅ Complex conversion test passed")
 
+    @requires_llm
     def test_agent_orchestration(self, generator, test_code_simple):
         """Test that agents work together properly."""
         logger.info("🧪 Testing agent orchestration...")
 
         # Check that orchestrator has all required agents
         orchestrator = generator.orchestrator
-        assert hasattr(orchestrator, 'analyzer')
-        assert hasattr(orchestrator, 'translator')
-        assert hasattr(orchestrator, 'optimizer')
-        assert hasattr(orchestrator, 'verifier')
-        assert hasattr(orchestrator, 'refiner')
+        assert hasattr(orchestrator, "analyzer")
+        assert hasattr(orchestrator, "translator")
+        assert hasattr(orchestrator, "optimizer")
+        assert hasattr(orchestrator, "verifier")
+        assert hasattr(orchestrator, "refiner")
 
         # Test conversion with agent tracking
         cpp_code, metadata = generator.convert(test_code_simple, input_file="test_agent_flow.py")
@@ -163,6 +173,7 @@ if __name__ == "__main__":
 
         logger.info("✅ Agent orchestration test passed")
 
+    @requires_llm
     def test_batch_processing(self, generator, tmp_path):
         """Test batch processing of multiple files."""
         logger.info("🧪 Testing batch processing...")
@@ -174,23 +185,23 @@ if __name__ == "__main__":
         # Create multiple Python files
         for i in range(3):
             file_path = test_dir / f"test_{i}.py"
-            with open(file_path, 'w') as f:
-                f.write(f"""
+            with open(file_path, "w") as f:
+                f.write(
+                    f"""
 def function_{i}(x):
     return x * {i + 1}
 
 result = function_{i}({i + 5})
 print(f"Result: {{result}}")
-""")
+"""
+                )
 
         output_dir = tmp_path / "batch_output"
         output_dir.mkdir()
 
         # Process batch
         results = generator.convert_directory(
-            input_dir=str(test_dir),
-            output_dir=str(output_dir),
-            target_language='cpp'
+            input_dir=str(test_dir), output_dir=str(output_dir), target_language="cpp"
         )
 
         # Assertions
@@ -201,11 +212,12 @@ print(f"Result: {{result}}")
         assert len(cpp_files) == 3
 
         # Check all conversions were successful
-        successful_conversions = sum(1 for r in results if r.get('success', False))
+        successful_conversions = sum(1 for r in results if r.get("success", False))
         assert successful_conversions >= 2  # At least 2 should succeed
 
         logger.info("✅ Batch processing test passed")
 
+    @requires_llm
     def test_parallel_processing(self, generator, tmp_path):
         """Test parallel processing capabilities."""
         logger.info("🧪 Testing parallel processing...")
@@ -216,8 +228,9 @@ print(f"Result: {{result}}")
 
         for i in range(5):
             file_path = test_dir / f"parallel_{i}.py"
-            with open(file_path, 'w') as f:
-                f.write(f"""
+            with open(file_path, "w") as f:
+                f.write(
+                    f"""
 def compute_{i}(n):
     result = 0
     for j in range(n):
@@ -225,7 +238,8 @@ def compute_{i}(n):
     return result
 
 print(f"Result: {{compute_{i}({10 + i})}}")
-""")
+"""
+                )
 
         output_dir = tmp_path / "parallel_output"
         output_dir.mkdir()
@@ -235,7 +249,7 @@ print(f"Result: {{compute_{i}({10 + i})}}")
         results = generator.convert_directory(
             input_dir=str(test_dir),
             output_dir=str(output_dir),
-            max_workers=2  # Test with 2 workers
+            max_workers=2,  # Test with 2 workers
         )
         processing_time = time.time() - start_time
 
@@ -245,6 +259,7 @@ print(f"Result: {{compute_{i}({10 + i})}}")
 
         logger.info(f"✅ Parallel processing test passed ({processing_time:.2f}s)")
 
+    @requires_llm
     def test_performance_benchmarking(self, generator):
         """Test performance benchmarking capabilities."""
         logger.info("🧪 Testing performance benchmarking...")
@@ -270,16 +285,17 @@ print(f"Time: {end - start:.4f}s")
         results = generator.benchmark(benchmark_code, iterations=2)
 
         # Assertions
-        assert 'error' not in results
-        assert results['iterations'] == 2
-        assert 'python_time' in results or 'python_time_avg' in results
+        assert "error" not in results
+        assert results["iterations"] == 2
+        assert "python_time" in results or "python_time_avg" in results
 
         # Should have timing data
-        python_time = results.get('python_time', results.get('python_time_avg', 0))
+        python_time = results.get("python_time", results.get("python_time_avg", 0))
         assert python_time > 0
 
         logger.info("✅ Performance benchmarking test passed")
 
+    @requires_llm
     def test_run_history_tracking(self, generator, test_code_simple):
         """Test run history and analytics tracking."""
         logger.info("🧪 Testing run history tracking...")
@@ -297,8 +313,8 @@ print(f"Time: {end - start:.4f}s")
 
         # Check statistics
         stats = history_manager.get_run_statistics(days=1)
-        assert 'total_runs' in stats
-        assert stats['total_runs'] >= 3
+        assert "total_runs" in stats
+        assert stats["total_runs"] >= 3
 
         # Check run details
         run_detail = history_manager.get_run_by_id(runs[0].run_id)
@@ -315,9 +331,7 @@ print(f"Time: {end - start:.4f}s")
 
         # Test workspace creation
         workspace_id = workspace_manager.create_workspace(
-            name="Test Workspace",
-            description="Workspace for testing",
-            created_by="test_user"
+            name="Test Workspace", description="Workspace for testing", created_by="test_user"
         )
 
         assert workspace_id is not None
@@ -327,7 +341,7 @@ print(f"Time: {end - start:.4f}s")
             workspace_id=workspace_id,
             user_id="test_member",
             username="Test Member",
-            role="developer"
+            role="developer",
         )
         assert success
 
@@ -338,16 +352,16 @@ print(f"Time: {end - start:.4f}s")
             title="Test Function",
             description="A simple test function",
             python_code="def test(): return 42",
-            target_languages=['cpp'],
-            tags=['test', 'simple']
+            target_languages=["cpp"],
+            tags=["test", "simple"],
         )
         assert code_id is not None
 
         # Test workspace stats
         stats = workspace_manager.get_workspace_stats(workspace_id)
         assert stats is not None
-        assert stats['total_members'] == 2  # Creator + joined member
-        assert stats['total_codes'] == 1
+        assert stats["total_members"] == 2  # Creator + joined member
+        assert stats["total_codes"] == 1
 
         # Test user workspaces
         user_workspaces = workspace_manager.get_user_workspaces("test_user")
@@ -368,14 +382,14 @@ def broken_function(
         cpp_code, metadata = generator.convert(invalid_code)
 
         # Should handle error gracefully
-        assert metadata['success'] is False
-        assert 'error' in metadata
+        assert metadata["success"] is False
+        assert "error" in metadata
 
         # Test with empty code
         empty_code = ""
         cpp_code, metadata = generator.convert(empty_code)
 
-        assert metadata['success'] is False
+        assert metadata["success"] is False
 
         logger.info("✅ Error handling test passed")
 
@@ -396,7 +410,7 @@ print(safe_function(5))
 """
 
         result = validator.validate_code(valid_code)
-        assert result['valid'] is True
+        assert result["valid"] is True
 
         # Test code with dangerous constructs
         dangerous_code = """
@@ -411,8 +425,8 @@ os.system("echo 'dangerous'")
 """
 
         result = validator.validate_code(dangerous_code)
-        assert result['valid'] is False
-        assert len(result['issues']) > 0
+        assert result["valid"] is False
+        assert len(result["issues"]) > 0
 
         logger.info("✅ Validation system test passed")
 
@@ -429,14 +443,14 @@ print(greet("World"))
 """
 
         # Test C++ (should work)
-        cpp_code, metadata = generator.convert(test_code, target_language='cpp')
-        assert metadata['target_language'] == 'cpp'
+        cpp_code, metadata = generator.convert(test_code, target_language="cpp")
+        assert metadata["target_language"] == "cpp"
 
         # Test unsupported language (should fail gracefully)
         try:
-            rust_code, rust_metadata = generator.convert(test_code, target_language='rust')
+            rust_code, rust_metadata = generator.convert(test_code, target_language="rust")
             # Should either succeed (if implemented) or fail gracefully
-            assert rust_metadata['target_language'] == 'rust'
+            assert rust_metadata["target_language"] == "rust"
         except NotImplementedError:
             # Expected for unimplemented languages
             pass
@@ -459,6 +473,7 @@ print(greet("World"))
 
         logger.info("✅ Configuration management test passed")
 
+    @requires_llm
     def test_integration_end_to_end(self, generator, tmp_path):
         """End-to-end integration test."""
         logger.info("🧪 Testing end-to-end integration...")
@@ -469,8 +484,9 @@ print(greet("World"))
 
         # Create main module
         main_file = project_dir / "main.py"
-        with open(main_file, 'w') as f:
-            f.write("""
+        with open(main_file, "w") as f:
+            f.write(
+                """
 from utils import helper_function
 
 def main():
@@ -480,28 +496,29 @@ def main():
 
 if __name__ == "__main__":
     main()
-""")
+"""
+            )
 
         # Create utility module
         utils_file = project_dir / "utils.py"
-        with open(utils_file, 'w') as f:
-            f.write("""
+        with open(utils_file, "w") as f:
+            f.write(
+                """
 def helper_function(n):
     \"\"\"A helper function that computes something.\"\"\"
     total = 0
     for i in range(n):
         total += i * i
     return total
-""")
+"""
+            )
 
         # Convert the entire project
         output_dir = tmp_path / "integration_output"
         output_dir.mkdir()
 
         results = generator.convert_directory(
-            input_dir=str(project_dir),
-            output_dir=str(output_dir),
-            recursive=False
+            input_dir=str(project_dir), output_dir=str(output_dir), recursive=False
         )
 
         # Should convert both files
@@ -512,7 +529,7 @@ def helper_function(n):
         assert len(cpp_files) == 2
 
         # At least one should succeed
-        successful = any(r.get('success', False) for r in results)
+        successful = any(r.get("success", False) for r in results)
         assert successful
 
         logger.info("✅ End-to-end integration test passed")
@@ -545,7 +562,7 @@ def run_comprehensive_tests():
     for test_method in test_methods:
         try:
             print(f"\n📋 Running {test_method.__name__}...")
-            test_method(generator, getattr(test_instance, 'test_code_simple', None))
+            test_method(generator, getattr(test_instance, "test_code_simple", None))
             print(f"✅ {test_method.__name__} PASSED")
             passed += 1
         except Exception as e:

@@ -6,18 +6,18 @@ This module provides the primary interface for code conversion operations,
 including command-line interface and programmatic API.
 """
 
+import argparse
+import concurrent.futures
+import json
 import os
 import sys
-import argparse
-import json
-import concurrent.futures
 from pathlib import Path
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..agents.orchestrator import OrchestratorAgent
-from ..utils.config import load_config, get_llm_client
+from ..utils.config import get_llm_client, load_config
+from ..utils.file_handler import batch_process_files, read_file, write_file
 from ..utils.logger import setup_logger
-from ..utils.file_handler import read_file, write_file, batch_process_files
 from ..utils.validation import CodeValidator
 
 logger = setup_logger(__name__)
@@ -42,8 +42,8 @@ class CodeGenerator:
         self.client = get_llm_client(self.config)
         self.orchestrator = OrchestratorAgent(
             client=self.client,
-            model=self.config.get('PRIMARY_MODEL', 'openai/gpt-oss-120b'),
-            max_iterations=self.config.get('MAX_ITERATIONS', 3)
+            model=self.config.get("PRIMARY_MODEL", "openai/gpt-oss-120b"),
+            max_iterations=self.config.get("MAX_ITERATIONS", 3),
         )
 
     def convert(
@@ -51,7 +51,7 @@ class CodeGenerator:
         python_code: str,
         target_language: str = "cpp",
         optimization_level: int = 1,
-        input_file: str = None
+        input_file: str = None,
     ) -> Tuple[str, Dict[str, Any]]:
         """
         Convert Python code to the target language.
@@ -67,23 +67,34 @@ class CodeGenerator:
         """
         logger.info(f"Converting Python code to {target_language}")
 
+        # Reject empty input
+        if not python_code or not python_code.strip():
+            return "", {
+                "target_language": target_language,
+                "optimization_level": optimization_level,
+                "validation_issues": ["Empty code provided"],
+                "validation_warnings": [],
+                "success": False,
+                "error": "Code validation failed: Empty code provided",
+            }
+
         # Step 1: Validate input code
         validator = CodeValidator()
         validation_result = validator.validate_code(python_code)
 
-        if not validation_result['valid']:
+        if not validation_result["valid"]:
             error_msg = f"Code validation failed: {', '.join(validation_result['issues'])}"
             logger.error(error_msg)
             return "", {
                 "target_language": target_language,
                 "optimization_level": optimization_level,
-                "validation_issues": validation_result['issues'],
-                "validation_warnings": validation_result['warnings'],
+                "validation_issues": validation_result["issues"],
+                "validation_warnings": validation_result["warnings"],
                 "success": False,
-                "error": error_msg
+                "error": error_msg,
             }
 
-        if validation_result['warnings']:
+        if validation_result["warnings"]:
             logger.warning(f"Validation warnings: {', '.join(validation_result['warnings'])}")
 
         # For now, only C++ is fully implemented
@@ -91,7 +102,9 @@ class CodeGenerator:
             raise NotImplementedError(f"Target language '{target_language}' not yet implemented")
 
         # Step 2: Generate code using the orchestrator
-        cpp_code, verification_result, python_output = self.orchestrator.generate_code(python_code, input_file)
+        cpp_code, verification_result, python_output = self.orchestrator.generate_code(
+            python_code, input_file
+        )
 
         # Create metadata
         metadata = {
@@ -99,7 +112,7 @@ class CodeGenerator:
             "optimization_level": optimization_level,
             "verification_result": verification_result,
             "python_output": python_output,
-            "validation_warnings": validation_result['warnings'],
+            "validation_warnings": validation_result["warnings"],
             "success": verification_result.startswith("Outputs match"),
         }
 
@@ -110,7 +123,7 @@ class CodeGenerator:
         input_path: str,
         output_path: Optional[str] = None,
         target_language: str = "cpp",
-        optimization_level: int = 1
+        optimization_level: int = 1,
     ) -> Dict[str, Any]:
         """
         Convert a Python file to the target language.
@@ -132,12 +145,7 @@ class CodeGenerator:
         # Generate output path if not provided
         if output_path is None:
             input_stem = Path(input_path).stem
-            extension_map = {
-                "cpp": ".cpp",
-                "rust": ".rs",
-                "go": ".go",
-                "julia": ".jl"
-            }
+            extension_map = {"cpp": ".cpp", "rust": ".rs", "go": ".go", "julia": ".jl"}
             extension = extension_map.get(target_language, ".out")
             output_path = f"{input_stem}{extension}"
 
@@ -158,7 +166,7 @@ class CodeGenerator:
         target_language: str = "cpp",
         pattern: str = "*.py",
         recursive: bool = True,
-        max_workers: Optional[int] = None
+        max_workers: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
         """
         Convert all Python files in a directory with parallel processing.
@@ -174,7 +182,9 @@ class CodeGenerator:
         Returns:
             List of metadata dictionaries for each converted file
         """
-        logger.info(f"Batch converting directory: {input_dir} -> {output_dir} (parallel processing)")
+        logger.info(
+            f"Batch converting directory: {input_dir} -> {output_dir} (parallel processing)"
+        )
 
         # Find all Python files to process
         input_path = Path(input_dir)
@@ -209,7 +219,7 @@ class CodeGenerator:
             # Calculate relative path for output
             rel_path = os.path.relpath(input_file, input_dir)
             output_file = output_path / rel_path
-            output_file = output_file.with_suffix('.cpp')  # Convert to .cpp
+            output_file = output_file.with_suffix(".cpp")  # Convert to .cpp
 
             # Ensure output subdirectory exists
             output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -224,7 +234,10 @@ class CodeGenerator:
         if max_workers is None:
             # Use CPU count but limit to reasonable number for API calls
             import multiprocessing
-            max_workers = min(multiprocessing.cpu_count(), total_files, 4)  # Max 4 parallel API calls
+
+            max_workers = min(
+                multiprocessing.cpu_count(), total_files, 4
+            )  # Max 4 parallel API calls
 
         logger.info(f"Processing {total_files} files with {max_workers} parallel workers")
 
@@ -232,7 +245,9 @@ class CodeGenerator:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
             # Submit all tasks
             future_to_file = {
-                executor.submit(self._convert_single_file, input_file, output_file, target_language): (input_file, output_file)
+                executor.submit(
+                    self._convert_single_file, input_file, output_file, target_language
+                ): (input_file, output_file)
                 for input_file, output_file in conversion_tasks
             }
 
@@ -245,27 +260,35 @@ class CodeGenerator:
                 try:
                     result = future.result()
                     results.append(result)
-                    status = "✓" if result.get('success', False) else "✗"
-                    logger.info(f"[{completed_count}/{total_files}] {status} {os.path.basename(input_file)}")
+                    status = "✓" if result.get("success", False) else "✗"
+                    logger.info(
+                        f"[{completed_count}/{total_files}] {status} {os.path.basename(input_file)}"
+                    )
 
                 except Exception as e:
                     logger.error(f"Failed to process {input_file}: {e}")
-                    results.append({
-                        'input_path': input_file,
-                        'output_path': output_file,
-                        'success': False,
-                        'error': str(e)
-                    })
+                    results.append(
+                        {
+                            "input_path": input_file,
+                            "output_path": output_file,
+                            "success": False,
+                            "error": str(e),
+                        }
+                    )
 
         # Sort results by input path for consistent output
-        results.sort(key=lambda x: x.get('input_path', ''))
+        results.sort(key=lambda x: x.get("input_path", ""))
 
-        success_count = sum(1 for r in results if r.get('success', False))
-        logger.info(f"Batch conversion complete. {success_count}/{total_files} files converted successfully")
+        success_count = sum(1 for r in results if r.get("success", False))
+        logger.info(
+            f"Batch conversion complete. {success_count}/{total_files} files converted successfully"
+        )
 
         return results
 
-    def _convert_single_file(self, input_file: str, output_file: str, target_language: str) -> Dict[str, Any]:
+    def _convert_single_file(
+        self, input_file: str, output_file: str, target_language: str
+    ) -> Dict[str, Any]:
         """
         Convert a single file (used for parallel processing).
 
@@ -284,7 +307,7 @@ class CodeGenerator:
             # Convert code
             generated_code, metadata = self.convert(python_code, target_language)
 
-            # Write output file
+            # Always write the output file (empty on failure so the file exists)
             write_file(output_file, generated_code)
             metadata["input_path"] = input_file
             metadata["output_path"] = output_file
@@ -293,18 +316,19 @@ class CodeGenerator:
 
         except Exception as e:
             logger.error(f"Error converting {input_file}: {e}")
+            # Write an empty output file so the output path always exists
+            try:
+                write_file(output_file, "")
+            except Exception:
+                pass
             return {
-                'input_path': input_file,
-                'output_path': output_file,
-                'success': False,
-                'error': str(e)
+                "input_path": input_file,
+                "output_path": output_file,
+                "success": False,
+                "error": str(e),
             }
 
-    def benchmark(
-        self,
-        python_code: str,
-        iterations: int = 5
-    ) -> Dict[str, Any]:
+    def benchmark(self, python_code: str, iterations: int = 5) -> Dict[str, Any]:
         """
         Run performance benchmarks on the conversion.
 
@@ -318,39 +342,40 @@ class CodeGenerator:
         logger.info(f"Running performance benchmark with {iterations} iterations")
 
         from ..agents.benchmarking import BenchmarkingAgent
+
         benchmark_agent = BenchmarkingAgent(self.client, self.orchestrator.model)
 
         try:
             results = benchmark_agent.run_benchmark(python_code, iterations)
 
             # Format results for backward compatibility
-            if 'error' in results:
+            if "error" in results:
                 return {
-                    'iterations': iterations,
-                    'python_time': 'N/A',
-                    'cpp_time': 'N/A',
-                    'speedup': 'N/A',
-                    'error': results['error']
+                    "iterations": iterations,
+                    "python_time": "N/A",
+                    "cpp_time": "N/A",
+                    "speedup": "N/A",
+                    "error": results["error"],
                 }
 
             return {
-                'iterations': iterations,
-                'python_time': results.get('python_time_avg', 'N/A'),
-                'cpp_time': results.get('cpp_time_avg', 'N/A'),
-                'speedup': results.get('speedup', 'N/A'),
-                'python_times': results.get('python_times', []),
-                'cpp_times': results.get('cpp_times', []),
-                'analysis': results.get('analysis', {})
+                "iterations": iterations,
+                "python_time": results.get("python_time_avg", "N/A"),
+                "cpp_time": results.get("cpp_time_avg", "N/A"),
+                "speedup": results.get("speedup", "N/A"),
+                "python_times": results.get("python_times", []),
+                "cpp_times": results.get("cpp_times", []),
+                "analysis": results.get("analysis", {}),
             }
 
         except Exception as e:
             logger.error(f"Benchmark failed: {e}")
             return {
-                'iterations': iterations,
-                'python_time': 'N/A',
-                'cpp_time': 'N/A',
-                'speedup': 'N/A',
-                'error': str(e)
+                "iterations": iterations,
+                "python_time": "N/A",
+                "cpp_time": "N/A",
+                "speedup": "N/A",
+                "error": str(e),
             }
 
 
@@ -375,100 +400,69 @@ Examples:
 
   # Run benchmark
   agentic-codegen --benchmark script.py
-        """
+        """,
     )
 
     # Input options
     input_group = parser.add_mutually_exclusive_group(required=True)
+    input_group.add_argument("--input", "-i", type=str, help="Input Python file to convert")
+    input_group.add_argument("--input-dir", type=str, help="Input directory to batch convert")
+    input_group.add_argument("--web", action="store_true", help="Start web interface")
     input_group.add_argument(
-        '--input', '-i',
-        type=str,
-        help='Input Python file to convert'
-    )
-    input_group.add_argument(
-        '--input-dir',
-        type=str,
-        help='Input directory to batch convert'
-    )
-    input_group.add_argument(
-        '--web',
-        action='store_true',
-        help='Start web interface'
-    )
-    input_group.add_argument(
-        '--benchmark', '-b',
-        type=str,
-        help='Run performance benchmark on Python file'
+        "--benchmark", "-b", type=str, help="Run performance benchmark on Python file"
     )
 
     # Output options
     parser.add_argument(
-        '--output', '-o',
-        type=str,
-        help='Output file path (auto-generated if not specified)'
+        "--output", "-o", type=str, help="Output file path (auto-generated if not specified)"
     )
     parser.add_argument(
-        '--output-dir',
+        "--output-dir",
         type=str,
-        default='./output',
-        help='Output directory for batch conversion (default: ./output)'
+        default="./output",
+        help="Output directory for batch conversion (default: ./output)",
     )
 
     # Conversion options
     parser.add_argument(
-        '--target', '-t',
+        "--target",
+        "-t",
         type=str,
-        default='cpp',
-        choices=['cpp', 'rust', 'go', 'julia'],
-        help='Target language (default: cpp)'
+        default="cpp",
+        choices=["cpp", "rust", "go", "julia"],
+        help="Target language (default: cpp)",
     )
     parser.add_argument(
-        '--optimize', '-O',
+        "--optimize",
+        "-O",
         type=int,
         default=1,
         choices=[0, 1, 2, 3],
-        help='Optimization level (0=none, 1=basic, 2=advanced, 3=maximum)'
+        help="Optimization level (0=none, 1=basic, 2=advanced, 3=maximum)",
     )
 
     # Processing options
     parser.add_argument(
-        '--pattern',
+        "--pattern",
         type=str,
-        default='*.py',
-        help='File pattern for batch processing (default: *.py)'
+        default="*.py",
+        help="File pattern for batch processing (default: *.py)",
     )
     parser.add_argument(
-        '--recursive', '-r',
-        action='store_true',
-        help='Process directories recursively'
+        "--recursive", "-r", action="store_true", help="Process directories recursively"
     )
     parser.add_argument(
-        '--max-workers', '-w',
+        "--max-workers",
+        "-w",
         type=int,
-        help='Maximum number of parallel workers for batch processing (default: auto)'
+        help="Maximum number of parallel workers for batch processing (default: auto)",
     )
-    parser.add_argument(
-        '--config',
-        type=str,
-        help='Path to configuration file'
-    )
+    parser.add_argument("--config", type=str, help="Path to configuration file")
 
     # Output options
-    parser.add_argument(
-        '--json',
-        action='store_true',
-        help='Output results as JSON'
-    )
-    parser.add_argument(
-        '--verbose', '-v',
-        action='store_true',
-        help='Enable verbose logging'
-    )
-    parser.add_argument(
-        '--port', '-p',
-        type=int,
-        help='Port for web interface (default: 7860)'
-    )
+    parser.add_argument("--json", action="store_true", help="Output results as JSON")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
+    parser.add_argument("--port", "-p", type=int, help="Port for web interface (default: 7860)")
 
     return parser
 
@@ -481,6 +475,7 @@ def main():
     # Setup logging
     if args.verbose:
         import logging
+
         logging.getLogger().setLevel(logging.DEBUG)
 
     try:
@@ -490,6 +485,7 @@ def main():
         if args.web:
             # Start web interface
             from ..ui.web_interface import launch_web_interface
+
             launch_web_interface(generator, port=args.port)
             return
 
@@ -514,7 +510,7 @@ def main():
                 target_language=args.target,
                 pattern=args.pattern,
                 recursive=args.recursive,
-                max_workers=args.max_workers
+                max_workers=args.max_workers,
             )
 
             if args.json:
@@ -522,7 +518,7 @@ def main():
             else:
                 print(f"Successfully converted {len(results)} files")
                 for result in results:
-                    status = "✓" if result.get('success') else "✗"
+                    status = "✓" if result.get("success") else "✗"
                     print(f"{status} {result.get('output_path', 'unknown')}")
 
         else:
@@ -531,13 +527,13 @@ def main():
                 input_path=args.input,
                 output_path=args.output,
                 target_language=args.target,
-                optimization_level=args.optimize
+                optimization_level=args.optimize,
             )
 
             if args.json:
                 print(json.dumps(result, indent=2))
             else:
-                status = "✓ Success" if result.get('success') else "✗ Failed"
+                status = "✓ Success" if result.get("success") else "✗ Failed"
                 print(f"Conversion {status}")
                 print(f"Output: {result.get('output_path', 'unknown')}")
                 print(f"Verification: {result.get('verification_result', 'unknown')}")
@@ -546,6 +542,7 @@ def main():
         logger.error(f"Error: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         sys.exit(1)
 

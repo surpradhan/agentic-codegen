@@ -69,7 +69,9 @@ class SecurityValidator:
 
     def __init__(self):
         """Initialize security validator."""
-        self.python_patterns = [re.compile(p, re.IGNORECASE) for p in self.PYTHON_DANGEROUS_PATTERNS]
+        self.python_patterns = [
+            re.compile(p, re.IGNORECASE) for p in self.PYTHON_DANGEROUS_PATTERNS
+        ]
         self.cpp_patterns = [re.compile(p, re.IGNORECASE) for p in self.CPP_DANGEROUS_PATTERNS]
         self.rust_patterns = [re.compile(p, re.IGNORECASE) for p in self.RUST_DANGEROUS_PATTERNS]
         self.go_patterns = [re.compile(p, re.IGNORECASE) for p in self.GO_DANGEROUS_PATTERNS]
@@ -123,9 +125,7 @@ class SecurityValidator:
 
         return result
 
-    def _check_resource_consumption(
-        self, code: str, result: ValidationResult
-    ) -> None:
+    def _check_resource_consumption(self, code: str, result: ValidationResult) -> None:
         """Check for resource consumption issues.
 
         Args:
@@ -136,13 +136,14 @@ class SecurityValidator:
         if re.search(r"while\s*\(?\s*[Tt]rue\s*\)?", code):
             result.warnings.append("Found 'while True' loop - ensure it has break condition")
 
-        # Check for unbounded recursion
-        if re.search(r"def\s+\w+\s*\(.*\)\s*:.*\n\s+\1\s*\(", code, re.MULTILINE):
-            result.warnings.append("Found potential unbounded recursion")
+        # Check for unbounded recursion (function that calls itself by name)
+        for match in re.finditer(r"def\s+(\w+)\s*\(", code):
+            func_name = match.group(1)
+            # Look for recursive call to this function in the code
+            if re.search(r"\b" + re.escape(func_name) + r"\s*\(", code[match.end():]):
+                result.warnings.append(f"Found potential unbounded recursion in '{func_name}'")
 
-    def _check_input_validation(
-        self, code: str, result: ValidationResult
-    ) -> None:
+    def _check_input_validation(self, code: str, result: ValidationResult) -> None:
         """Check for input validation issues.
 
         Args:
@@ -152,9 +153,7 @@ class SecurityValidator:
         # Check for unvalidated input usage
         if "input(" in code or "raw_input(" in code:
             if not re.search(r"(isinstance|int|float|str)\s*\(", code):
-                result.warnings.append(
-                    "Found input() without type validation"
-                )
+                result.warnings.append("Found input() without type validation")
 
     def _check_error_handling(self, code: str, result: ValidationResult) -> None:
         """Check for error handling.
@@ -168,9 +167,7 @@ class SecurityValidator:
             if not re.search(r"except\s+(\w+\s+)?as\s+\w+:", code):
                 result.warnings.append("Found try block without proper except handling")
 
-    def estimate_security_score(
-        self, code: str, language: str = "python"
-    ) -> float:
+    def estimate_security_score(self, code: str, language: str = "python") -> float:
         """Estimate security score (0.0 - 1.0).
 
         Args:

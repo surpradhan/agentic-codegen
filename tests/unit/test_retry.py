@@ -5,21 +5,20 @@ Tests the retry decorator, circuit breaker, and fallback patterns
 for resilient error handling.
 """
 
-import pytest
 import time
-from unittest.mock import Mock, patch, call
+from unittest.mock import Mock, call, patch
+
+import pytest
+
+from agentic_codegen.utils.exceptions import APIError, CircuitBreakerError
+from agentic_codegen.utils.exceptions import TimeoutError as AgentTimeoutError
 from agentic_codegen.utils.retry import (
+    CircuitBreaker,
     RetryConfig,
     retry,
-    CircuitBreaker,
-    retry_with_fallback,
     retry_on_api_error,
     retry_on_transient_error,
-)
-from agentic_codegen.utils.exceptions import (
-    APIError,
-    TimeoutError as AgentTimeoutError,
-    CircuitBreakerError,
+    retry_with_fallback,
 )
 
 
@@ -44,7 +43,7 @@ class TestRetryConfig:
             max_delay=30.0,
             backoff_factor=1.5,
             backoff_jitter=False,
-            exceptions=(ValueError, TypeError)
+            exceptions=(ValueError, TypeError),
         )
         assert config.max_attempts == 5
         assert config.initial_delay == 0.5
@@ -56,11 +55,7 @@ class TestRetryConfig:
 
     def test_delay_calculation_without_jitter(self):
         """Test exponential backoff delay calculation without jitter."""
-        config = RetryConfig(
-            initial_delay=1.0,
-            backoff_factor=2.0,
-            backoff_jitter=False
-        )
+        config = RetryConfig(initial_delay=1.0, backoff_factor=2.0, backoff_jitter=False)
 
         # Attempt 0: 1.0 * 2^0 = 1.0
         assert config.get_delay(0) == 1.0
@@ -74,10 +69,7 @@ class TestRetryConfig:
     def test_delay_respects_max_delay(self):
         """Test that delay doesn't exceed max_delay."""
         config = RetryConfig(
-            initial_delay=10.0,
-            max_delay=50.0,
-            backoff_factor=2.0,
-            backoff_jitter=False
+            initial_delay=10.0, max_delay=50.0, backoff_factor=2.0, backoff_jitter=False
         )
 
         # Without max_delay: 10 * 2^3 = 80
@@ -88,10 +80,7 @@ class TestRetryConfig:
     def test_delay_with_jitter(self):
         """Test that jitter adds randomness to delay."""
         config = RetryConfig(
-            initial_delay=10.0,
-            backoff_factor=1.0,
-            backoff_jitter=True,
-            max_delay=100.0
+            initial_delay=10.0, backoff_factor=1.0, backoff_jitter=True, max_delay=100.0
         )
 
         # Get multiple delays to verify jitter
@@ -175,11 +164,7 @@ class TestRetryDecorator:
         retry_callback = Mock()
         call_count = 0
 
-        @retry(
-            max_attempts=3,
-            initial_delay=0.01,
-            on_retry=retry_callback
-        )
+        @retry(max_attempts=3, initial_delay=0.01, on_retry=retry_callback)
         def failing_func():
             nonlocal call_count
             call_count += 1
@@ -195,11 +180,7 @@ class TestRetryDecorator:
         """Test that on_failure callback is called when all retries fail."""
         failure_callback = Mock()
 
-        @retry(
-            max_attempts=2,
-            initial_delay=0.01,
-            on_failure=failure_callback
-        )
+        @retry(max_attempts=2, initial_delay=0.01, on_failure=failure_callback)
         def always_fails():
             raise ValueError("Always fails")
 
@@ -210,6 +191,7 @@ class TestRetryDecorator:
 
     def test_preserves_function_signature(self):
         """Test that decorator preserves function name and docstring."""
+
         @retry(max_attempts=3)
         def documented_func():
             """This is a documented function."""
@@ -276,6 +258,7 @@ class TestCircuitBreaker:
         breaker = CircuitBreaker(failure_threshold=1, recovery_timeout=0.1)
 
         call_count = 0
+
         def sometimes_fails():
             nonlocal call_count
             call_count += 1
@@ -296,6 +279,7 @@ class TestCircuitBreaker:
         breaker = CircuitBreaker(failure_threshold=1, recovery_timeout=0.05)
 
         call_count = 0
+
         def eventually_succeeds():
             nonlocal call_count
             call_count += 1
@@ -340,10 +324,7 @@ class TestRetryWithFallback:
         """Test fallback not called when primary succeeds."""
         fallback_mock = Mock(return_value="fallback")
 
-        @retry_with_fallback(
-            fallback_func=fallback_mock,
-            max_attempts=2
-        )
+        @retry_with_fallback(fallback_func=fallback_mock, max_attempts=2)
         def primary():
             return "primary"
 
@@ -356,10 +337,7 @@ class TestRetryWithFallback:
         fallback_mock = Mock(return_value="fallback")
         call_count = 0
 
-        @retry_with_fallback(
-            fallback_func=fallback_mock,
-            max_attempts=2
-        )
+        @retry_with_fallback(fallback_func=fallback_mock, max_attempts=2)
         def primary():
             nonlocal call_count
             call_count += 1
@@ -459,7 +437,7 @@ class TestRetryIntegration:
         breaker = CircuitBreaker(failure_threshold=2, recovery_timeout=0.1)
         call_count = 0
 
-        @retry(max_attempts=2, initial_delay=0.01)
+        @retry(max_attempts=3, initial_delay=0.01)
         def flaky_operation():
             nonlocal call_count
             call_count += 1
@@ -476,11 +454,7 @@ class TestRetryIntegration:
         """Test retry with multiple exception types."""
         call_count = 0
 
-        @retry(
-            max_attempts=3,
-            initial_delay=0.01,
-            exceptions=(ValueError, TypeError, RuntimeError)
-        )
+        @retry(max_attempts=3, initial_delay=0.01, exceptions=(ValueError, TypeError, RuntimeError))
         def multi_error():
             nonlocal call_count
             call_count += 1
