@@ -1,7 +1,7 @@
 """Security validators for code safety."""
 
 import re
-from typing import List, Optional, Tuple
+from typing import List
 
 from agentic_codegen.types.agent_types import ValidationResult
 

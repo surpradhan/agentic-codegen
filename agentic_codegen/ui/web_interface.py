@@ -2,9 +2,8 @@
 Web interface for the Agentic Code Generator using Gradio.
 """
 
-import json
 import time
-from typing import Any, Dict, List, Tuple
+from typing import Dict, List, Tuple
 
 import gradio as gr
 
