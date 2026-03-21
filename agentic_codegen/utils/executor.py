@@ -84,9 +84,7 @@ def compile_and_run_cpp(
             compile_cmd = [compiler] + flags.split() + [cpp_file_path, "-o", exe_path]
             logger.debug(f"Compile command: {' '.join(compile_cmd)}")
 
-            subprocess.run(
-                compile_cmd, check=True, text=True, capture_output=True, timeout=30
-            )
+            subprocess.run(compile_cmd, check=True, text=True, capture_output=True, timeout=30)
 
             # Run
             run_cmd = [exe_path]
@@ -216,9 +214,7 @@ def compile_cpp_once(
         compile_cmd = [compiler] + flags.split() + [cpp_file_path, "-o", exe_path]
         logger.debug(f"Compile command: {' '.join(compile_cmd)}")
 
-        subprocess.run(
-            compile_cmd, check=True, text=True, capture_output=True, timeout=30
-        )
+        subprocess.run(compile_cmd, check=True, text=True, capture_output=True, timeout=30)
 
         logger.debug(f"C++ compilation successful: {exe_path}")
 

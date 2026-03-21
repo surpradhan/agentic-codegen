@@ -140,7 +140,8 @@ class SecurityValidator:
         for match in re.finditer(r"def\s+(\w+)\s*\(", code):
             func_name = match.group(1)
             # Look for recursive call to this function in the code
-            if re.search(r"\b" + re.escape(func_name) + r"\s*\(", code[match.end():]):
+            remaining = code[match.end() :]  # noqa: E203
+            if re.search(r"\b" + re.escape(func_name) + r"\s*\(", remaining):
                 result.warnings.append(f"Found potential unbounded recursion in '{func_name}'")
 
     def _check_input_validation(self, code: str, result: ValidationResult) -> None:

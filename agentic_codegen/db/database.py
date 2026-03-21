@@ -311,9 +311,7 @@ class Database:
         cutoff = datetime.utcnow() - timedelta(days=days)
         total = session.query(func.count(Run.id)).filter(Run.created_at >= cutoff).scalar()
         successful = (
-            session.query(func.count(Run.id))
-            .filter(Run.created_at >= cutoff, Run.success)
-            .scalar()
+            session.query(func.count(Run.id)).filter(Run.created_at >= cutoff, Run.success).scalar()
         )
         session.close()
         return successful / total if total > 0 else 0.0

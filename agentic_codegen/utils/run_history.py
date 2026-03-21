@@ -138,7 +138,7 @@ class RunHistoryManager:
         try:
             # Keep only the most recent runs
             if len(self.runs) > self.max_runs:
-                self.runs = self.runs[-self.max_runs:]
+                self.runs = self.runs[-self.max_runs :]  # noqa: E203
 
             data = {
                 "runs": [run.to_dict() for run in self.runs],

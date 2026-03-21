@@ -222,7 +222,7 @@ SWIFT SPECIFIC:
             else "Use standard conversion practices."
         )
 
-        lang_name = config['name']
+        lang_name = config["name"]
         prompt = (
             f"Convert this Python code to high-performance {lang_name}:\n\n"
             f"```python\n{python_code}\n```\n\n"
