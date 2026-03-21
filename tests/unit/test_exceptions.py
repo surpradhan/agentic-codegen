@@ -6,27 +6,28 @@ and context tracking throughout the agent pipeline.
 """
 
 import pytest
+
 from agentic_codegen.utils.exceptions import (
-    AgentException,
-    ValidationError,
-    AnalysisError,
-    TranslationError,
-    OptimizationError,
-    CompilationError,
-    ExecutionError,
-    APIError,
-    TimeoutError,
-    ResourceError,
-    ModelError,
-    VerificationError,
-    RefinementError,
-    CircuitBreakerError,
-    RETRYABLE_EXCEPTIONS,
-    FATAL_EXCEPTIONS,
     API_EXCEPTIONS,
     COMPILATION_EXCEPTIONS,
-    is_retryable,
+    FATAL_EXCEPTIONS,
+    RETRYABLE_EXCEPTIONS,
+    AgentException,
+    AnalysisError,
+    APIError,
+    CircuitBreakerError,
+    CompilationError,
+    ExecutionError,
+    ModelError,
+    OptimizationError,
+    RefinementError,
+    ResourceError,
+    TimeoutError,
+    TranslationError,
+    ValidationError,
+    VerificationError,
     get_exception_type_name,
+    is_retryable,
 )
 
 
@@ -359,6 +360,7 @@ class TestExceptionUseCases:
 
     def test_validation_pipeline(self):
         """Test exception flow through validation step."""
+
         def validate_code(code: str):
             if not code:
                 raise ValidationError("Code cannot be empty")
@@ -376,19 +378,16 @@ class TestExceptionUseCases:
 
     def test_api_call_pipeline(self):
         """Test exception flow through API calls."""
+
         def call_api(provider: str, retryable: bool):
             if provider == "unavailable":
                 raise APIError(
                     "Service temporarily unavailable",
                     context={"provider": provider},
-                    retryable=True
+                    retryable=True,
                 )
             elif provider == "invalid":
-                raise APIError(
-                    "Invalid API key",
-                    context={"provider": provider},
-                    retryable=False
-                )
+                raise APIError("Invalid API key", context={"provider": provider}, retryable=False)
             return "success"
 
         # Check retryable error
@@ -410,9 +409,7 @@ class TestExceptionUseCases:
             failure_count += 1
             if failure_count >= 5:
                 raise CircuitBreakerError(
-                    "Circuit breaker is open",
-                    context={"failures": failure_count},
-                    retry_after=60.0
+                    "Circuit breaker is open", context={"failures": failure_count}, retry_after=60.0
                 )
             return f"Success {failure_count}"
 

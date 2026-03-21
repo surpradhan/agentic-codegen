@@ -4,7 +4,8 @@ Translator Agent - Converts Python code to C++.
 Uses LLM to generate initial C++ translation with context from analysis.
 """
 
-from typing import Dict, Any
+from typing import Any, Dict
+
 from ..utils.logger import setup_logger
 from ..utils.system_info import get_system_info
 
@@ -35,17 +36,17 @@ class TranslatorAgent:
 
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
+            {"role": "user", "content": user_prompt},
         ]
 
         logger.debug("Sending translation request to LLM")
-        reasoning_effort = "high" if 'gpt' in self.model else None
+        reasoning_effort = "high" if "gpt" in self.model else None
 
         response = self.client.chat.completions.create(
             model=self.model,
             messages=messages,
             reasoning_effort=reasoning_effort,
-            temperature=0.1  # Low temperature for consistent output
+            temperature=0.1,  # Low temperature for consistent output
         )
 
         cpp_code = response.choices[0].message.content
@@ -56,10 +57,10 @@ class TranslatorAgent:
 
     def _build_system_prompt(self, analysis: Dict[str, Any]) -> str:
         """Build system prompt with context from analysis."""
-        complexity = analysis.get('complexity', 1)
-        has_recursion = analysis.get('has_recursion', False)
-        class_count = analysis.get('classes', 0)
-        function_count = analysis.get('functions', 0)
+        complexity = analysis.get("complexity", 1)
+        has_recursion = analysis.get("has_recursion", False)
+        class_count = analysis.get("classes", 0)
+        function_count = analysis.get("functions", 0)
 
         prompt = f"""You are an expert C++ code translator specializing in converting Python code to high-performance C++.
 
@@ -102,16 +103,20 @@ COMPILATION: clang++ -std=c++17 -Ofast -mcpu=native -flto=thin -fvisibility=hidd
         if has_module_code:
             hints.append("**CRITICAL: Wrap ALL module-level code execution in main() function**")
 
-        if analysis.get('has_recursion'):
+        if analysis.get("has_recursion"):
             hints.append("Handle recursive functions carefully - ensure proper base cases")
-        if analysis.get('classes', 0) > 0:
+        if analysis.get("classes", 0) > 0:
             hints.append("Convert Python classes to C++ structs or classes")
-        if analysis.get('data_structures', {}).get('lists', 0) > 0:
+        if analysis.get("data_structures", {}).get("lists", 0) > 0:
             hints.append("Convert Python lists to std::vector")
-        if analysis.get('data_structures', {}).get('dicts', 0) > 0:
+        if analysis.get("data_structures", {}).get("dicts", 0) > 0:
             hints.append("Convert Python dicts to std::unordered_map")
 
-        hints_text = "\n".join(f"- {hint}" for hint in hints) if hints else "- No special considerations needed."
+        hints_text = (
+            "\n".join(f"- {hint}" for hint in hints)
+            if hints
+            else "- No special considerations needed."
+        )
 
         prompt = f"""Convert this Python code to high-performance C++:
 
@@ -137,13 +142,26 @@ CONVERSION HINTS:
         Module-level code includes any statements that execute outside of functions/classes.
         """
         import ast
+
         try:
             tree = ast.parse(python_code)
             for node in ast.walk(tree):
                 # Check for statements that execute at module level
                 # (excluding function/class definitions)
-                if isinstance(node, (ast.Expr, ast.Assign, ast.Call, ast.For, ast.While,
-                                   ast.If, ast.With, ast.Import, ast.ImportFrom)):
+                if isinstance(
+                    node,
+                    (
+                        ast.Expr,
+                        ast.Assign,
+                        ast.Call,
+                        ast.For,
+                        ast.While,
+                        ast.If,
+                        ast.With,
+                        ast.Import,
+                        ast.ImportFrom,
+                    ),
+                ):
                     # Check if this node is directly in the module body (not nested)
                     for stmt in tree.body:
                         if stmt is node or any(n is node for n in ast.walk(stmt)):
@@ -159,10 +177,10 @@ CONVERSION HINTS:
     def _clean_cpp_code(self, cpp_code: str) -> str:
         """Clean and format the generated C++ code."""
         # Remove markdown code blocks
-        cpp_code = cpp_code.replace('```cpp', '').replace('```', '')
+        cpp_code = cpp_code.replace("```cpp", "").replace("```", "")
 
         # Remove common prefixes/suffixes
-        lines = cpp_code.strip().split('\n')
+        lines = cpp_code.strip().split("\n")
         cleaned_lines = []
 
         for line in lines:
@@ -171,4 +189,4 @@ CONVERSION HINTS:
             if line or cleaned_lines:
                 cleaned_lines.append(line)
 
-        return '\n'.join(cleaned_lines).strip()
+        return "\n".join(cleaned_lines).strip()

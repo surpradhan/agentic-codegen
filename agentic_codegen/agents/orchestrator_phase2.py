@@ -18,11 +18,7 @@ from agentic_codegen.db import get_db
 from agentic_codegen.languages import CppHandler, GoHandler, RustHandler, TargetLanguageHandler
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
-from agentic_codegen.types.agent_types import (
-    AgentResult,
-    CodeAnalysis,
-    ValidationResult,
-)
+from agentic_codegen.types.agent_types import AgentResult, CodeAnalysis, ValidationResult
 from agentic_codegen.utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -74,9 +70,7 @@ class Phase2IntegratedOrchestrator:
             "rust": RustHandler(),
             "go": GoHandler(),
         }
-        self.language_handler = handlers.get(
-            target_language.lower(), CppHandler()
-        )
+        self.language_handler = handlers.get(target_language.lower(), CppHandler())
 
         # Initialize Phase 2 components
         self.database = get_db() if enable_database else None
@@ -128,9 +122,7 @@ class Phase2IntegratedOrchestrator:
 
             # Step 3: Translate code
             with self._metric_timer("translation_step"):
-                generated_code = self._translate_code(
-                    python_code, analysis, run_id
-                )
+                generated_code = self._translate_code(python_code, analysis, run_id)
 
             # Step 4: Optimize code
             with self._metric_timer("optimization_step"):
@@ -143,9 +135,7 @@ class Phase2IntegratedOrchestrator:
             # Step 6: Refine if needed
             if not is_valid and self.max_iterations > 1:
                 with self._metric_timer("refinement_step"):
-                    optimized_code = self._refine_code(
-                        optimized_code, self.max_iterations, run_id
-                    )
+                    optimized_code = self._refine_code(optimized_code, self.max_iterations, run_id)
 
             # Record final results
             duration_ms = (time.time() - start_time) * 1000
@@ -170,11 +160,7 @@ class Phase2IntegratedOrchestrator:
                 "language": self.target_language,
                 "iterations": 1,
                 "validated": validation.is_valid,
-                "cache_stats": (
-                    self.code_cache.get_stats()
-                    if self.code_cache
-                    else None
-                ),
+                "cache_stats": (self.code_cache.get_stats() if self.code_cache else None),
             }
 
             logger.info(f"Code generation completed in {duration_ms:.1f}ms")
@@ -188,9 +174,7 @@ class Phase2IntegratedOrchestrator:
                 )
             raise
 
-    def _analyze_code(
-        self, python_code: str, run_id: str
-    ) -> CodeAnalysis:
+    def _analyze_code(self, python_code: str, run_id: str) -> CodeAnalysis:
         """Analyze code with caching.
 
         Args:
@@ -230,9 +214,7 @@ class Phase2IntegratedOrchestrator:
 
         return analysis
 
-    def _validate_security(
-        self, code: str, run_id: str
-    ) -> ValidationResult:
+    def _validate_security(self, code: str, run_id: str) -> ValidationResult:
         """Validate code security.
 
         Args:
@@ -353,9 +335,7 @@ class Phase2IntegratedOrchestrator:
 
         return result.is_valid
 
-    def _refine_code(
-        self, code: str, iterations: int, run_id: str
-    ) -> str:
+    def _refine_code(self, code: str, iterations: int, run_id: str) -> str:
         """Refine code iteratively.
 
         Args:

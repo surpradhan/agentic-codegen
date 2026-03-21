@@ -16,8 +16,14 @@ class RefinerAgent:
         self.client = client
         self.model = model
 
-    def refine(self, cpp_code: str, python_code: str, verification_result: str,
-               python_output: str, cpp_output: str) -> str:
+    def refine(
+        self,
+        cpp_code: str,
+        python_code: str,
+        verification_result: str,
+        python_output: str,
+        cpp_output: str,
+    ) -> str:
         """
         Refine C++ code based on verification failures.
 
@@ -69,21 +75,18 @@ Fix the C++ code to produce identical output."""
 
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
+            {"role": "user", "content": user_prompt},
         ]
 
         logger.debug("Sending refinement request to LLM")
-        reasoning_effort = "high" if 'gpt' in self.model else None
+        reasoning_effort = "high" if "gpt" in self.model else None
 
         response = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            reasoning_effort=reasoning_effort,
-            temperature=0.1
+            model=self.model, messages=messages, reasoning_effort=reasoning_effort, temperature=0.1
         )
 
         refined_code = response.choices[0].message.content
-        refined_code = refined_code.replace('```cpp', '').replace('```', '').strip()
+        refined_code = refined_code.replace("```cpp", "").replace("```", "").strip()
 
         logger.info(f"Refined C++ code ({len(refined_code)} characters)")
         return refined_code

@@ -114,7 +114,7 @@ class DataProcessor:
 
     print("📊 Analysis Results:")
     for key, value in analysis.items():
-        if key != 'data_structures' and key != 'code_metrics':
+        if key != "data_structures" and key != "code_metrics":
             print(f"  {key}: {value}")
 
     print("\n💡 Conversion Hints:")
@@ -122,7 +122,7 @@ class DataProcessor:
         print(f"  • {hint}")
 
     print("\n📈 Data Structures Used:")
-    for struct, count in analysis.get('data_structures', {}).items():
+    for struct, count in analysis.get("data_structures", {}).items():
         if count > 0:
             print(f"  {struct}: {count}")
 
@@ -160,7 +160,9 @@ print(f"Execution time: {end_time - start_time:.4f} seconds")
     try:
         # This would normally require API keys and take time
         print("📋 Benchmark code prepared (requires API keys for full demo)")
-        print("Run with: python -c \"from agentic_codegen.agents.benchmarking import BenchmarkingAgent; # ...\"")
+        print(
+            'Run with: python -c "from agentic_codegen.agents.benchmarking import BenchmarkingAgent; # ..."'
+        )
         print(f"Sample code length: {len(benchmark_code)} characters")
 
     except Exception as e:
@@ -181,7 +183,6 @@ def show_capabilities():
         "  • Refiner Agent - Iterative improvement",
         "  • Orchestrator Agent - Workflow coordination",
         "  • Benchmarking Agent - Performance analysis",
-
         "✅ Advanced Features",
         "  • Autonomous iterative refinement",
         "  • Intelligent code analysis",
@@ -190,27 +191,23 @@ def show_capabilities():
         "  • Web interface (Gradio)",
         "  • Command-line interface",
         "  • Comprehensive logging",
-
         "✅ Code Quality Assurance",
         "  • AST-based static analysis",
         "  • Complexity assessment",
         "  • Conversion difficulty evaluation",
         "  • Library dependency analysis",
-
         "✅ User Experience",
         "  • Modern web UI with tabs",
         "  • Real-time progress tracking",
         "  • Batch file processing",
         "  • Performance comparison charts",
         "  • Export and sharing options",
-
         "✅ Technical Features",
         "  • System information detection",
         "  • Compiler optimization flags",
         "  • Memory management analysis",
         "  • Error recovery mechanisms",
         "  • Configurable settings",
-
         "🔄 Ready for Extension",
         "  • Multi-language support (Rust, Go, Julia)",
         "  • GPU acceleration detection",
@@ -253,6 +250,7 @@ def main():
     except Exception as e:
         print(f"\n❌ Demo failed with error: {e}")
         import traceback
+
         traceback.print_exc()
 
 

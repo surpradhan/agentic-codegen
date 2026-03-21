@@ -5,7 +5,7 @@ Provides a clear exception structure for different failure scenarios,
 enabling proper error handling and recovery strategies.
 """
 
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
 
 
 class AgentException(Exception):
@@ -45,6 +45,7 @@ class ValidationError(AgentException):
     - Semantic errors that prevent analysis
     - Security validation failures (dangerous patterns)
     """
+
     pass
 
 
@@ -57,6 +58,7 @@ class AnalysisError(AgentException):
     - Type inference errors
     - Complexity analysis failures
     """
+
     pass
 
 
@@ -69,6 +71,7 @@ class TranslationError(AgentException):
     - Template rendering failures
     - Language-specific translation errors
     """
+
     pass
 
 
@@ -80,6 +83,7 @@ class OptimizationError(AgentException):
     - Optimization strategy failures
     - Performance analysis failures
     """
+
     pass
 
 
@@ -92,6 +96,7 @@ class CompilationError(AgentException):
     - Linker errors
     - Binary generation failures
     """
+
     pass
 
 
@@ -104,6 +109,7 @@ class ExecutionError(AgentException):
     - Segmentation faults
     - Output validation failures
     """
+
     pass
 
 
@@ -120,10 +126,7 @@ class APIError(AgentException):
     """
 
     def __init__(
-        self,
-        message: str,
-        context: Optional[Dict[str, Any]] = None,
-        retryable: bool = False
+        self, message: str, context: Optional[Dict[str, Any]] = None, retryable: bool = False
     ):
         """
         Initialize API error with retry information.
@@ -146,6 +149,7 @@ class TimeoutError(AgentException):
     - Code execution timeouts
     - Compilation timeouts
     """
+
     pass
 
 
@@ -158,6 +162,7 @@ class ResourceError(AgentException):
     - Disk space exhaustion
     - Process limit exceeded
     """
+
     pass
 
 
@@ -170,6 +175,7 @@ class ModelError(AgentException):
     - Model loading failures
     - Unsupported model architectures
     """
+
     pass
 
 
@@ -182,6 +188,7 @@ class VerificationError(AgentException):
     - Output mismatch
     - Behavior validation failures
     """
+
     pass
 
 
@@ -194,6 +201,7 @@ class RefinementError(AgentException):
     - Optimization suggestion failures
     - Refactoring failures
     """
+
     pass
 
 
@@ -209,7 +217,7 @@ class CircuitBreakerError(AgentException):
         self,
         message: str,
         context: Optional[Dict[str, Any]] = None,
-        retry_after: Optional[float] = None
+        retry_after: Optional[float] = None,
     ):
         """
         Initialize circuit breaker error.

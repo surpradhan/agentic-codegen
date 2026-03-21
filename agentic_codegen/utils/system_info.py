@@ -2,10 +2,11 @@
 System information utilities for the Enhanced Agentic Code Generator.
 """
 
-import platform
-import psutil
 import os
-from typing import Dict, Any
+import platform
+from typing import Any, Dict
+
+import psutil
 
 
 def get_system_info() -> str:
@@ -57,6 +58,7 @@ def get_system_info() -> str:
 def _check_command(cmd: str) -> bool:
     """Check if a command is available on the system."""
     import subprocess
+
     try:
         subprocess.run([cmd, "--version"], check=True, capture_output=True, timeout=5)
         return True
@@ -71,30 +73,22 @@ def get_optimization_hints() -> Dict[str, Any]:
     Returns:
         Dictionary of optimization recommendations
     """
-    hints = {
-        'cpu_extensions': [],
-        'memory_optimization': False,
-        'compiler_flags': []
-    }
+    hints = {"cpu_extensions": [], "memory_optimization": False, "compiler_flags": []}
 
     try:
         # Check for CPU extensions
         cpu_info = psutil.cpu_freq()
         if cpu_info and cpu_info.max > 3000:  # High frequency CPU
-            hints['cpu_extensions'].append('avx2')
+            hints["cpu_extensions"].append("avx2")
 
         # Memory optimization
         mem = psutil.virtual_memory()
         if mem.total > 16 * (1024**3):  # More than 16GB RAM
-            hints['memory_optimization'] = True
+            hints["memory_optimization"] = True
 
         # Compiler-specific flags
         if _check_command("clang++"):
-            hints['compiler_flags'].extend([
-                '-march=native',
-                '-flto=thin',
-                '-fvisibility=hidden'
-            ])
+            hints["compiler_flags"].extend(["-march=native", "-flto=thin", "-fvisibility=hidden"])
 
     except Exception:
         pass

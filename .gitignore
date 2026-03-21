@@ -49,7 +49,7 @@ htmlcov/
 run_history.json
 logs/
 workspaces/
-db/
+/db/
 test_batch/
 test_batch_output/
 test_batch_parallel_output/

@@ -40,7 +40,7 @@ print(f"Result: {result}")
         # Skip validation for now due to compile() issue
         cpp_code, metadata = generator.convert(test_code, input_file="test_conversion.py")
 
-        if cpp_code and metadata.get('success'):
+        if cpp_code and metadata.get("success"):
             print("✅ Basic conversion works")
             print(f"   Generated {len(cpp_code)} characters of C++ code")
             return True
@@ -63,7 +63,7 @@ def test_agent_system():
         orchestrator = generator.orchestrator
 
         # Check required agents exist
-        required_agents = ['analyzer', 'translator', 'optimizer', 'verifier', 'refiner']
+        required_agents = ["analyzer", "translator", "optimizer", "verifier", "refiner"]
         missing_agents = []
 
         for agent_name in required_agents:
@@ -120,7 +120,7 @@ def test_batch_processing():
             test_files = []
             for i in range(2):
                 file_path = Path(tmp_dir) / f"test_{i}.py"
-                with open(file_path, 'w') as f:
+                with open(file_path, "w") as f:
                     f.write(f"def func_{i}(): return {i * 10}")
                 test_files.append(str(file_path))
 
@@ -130,9 +130,7 @@ def test_batch_processing():
 
             # Test batch conversion
             results = generator.convert_directory(
-                input_dir=tmp_dir,
-                output_dir=str(output_dir),
-                target_language='cpp'
+                input_dir=tmp_dir, output_dir=str(output_dir), target_language="cpp"
             )
 
             print(f"✅ Batch processing completed: {len(results)} files processed")
@@ -159,7 +157,7 @@ def test_collaborative_features():
         workspace_id = workspace_manager.create_workspace(
             name="Test Validation Workspace",
             description="Workspace for validation testing",
-            created_by="validation_user"
+            created_by="validation_user",
         )
 
         if workspace_id:
@@ -175,8 +173,8 @@ def test_collaborative_features():
             title="Validation Test Code",
             description="Code for testing validation",
             python_code="def test(): return 42",
-            target_languages=['cpp'],
-            tags=['test', 'validation']
+            target_languages=["cpp"],
+            tags=["test", "validation"],
         )
 
         if code_id:
@@ -208,6 +206,7 @@ def test_web_interface_imports():
 
     try:
         from agentic_codegen.ui.web_interface import create_interface
+
         print("✅ Web interface imports successfully")
         return True
 
@@ -227,8 +226,9 @@ def test_parallel_processing():
             # Create multiple test files
             for i in range(4):
                 file_path = Path(tmp_dir) / f"parallel_test_{i}.py"
-                with open(file_path, 'w') as f:
-                    f.write(f"""
+                with open(file_path, "w") as f:
+                    f.write(
+                        f"""
 def compute_{i}(x):
     result = 0
     for j in range(x):
@@ -236,7 +236,8 @@ def compute_{i}(x):
     return result
 
 print(f"Result {i}: {{compute_{i}({100 + i})}}")
-""")
+"""
+                    )
 
             output_dir = Path(tmp_dir) / "parallel_output"
             output_dir.mkdir()
@@ -246,7 +247,7 @@ print(f"Result {i}: {{compute_{i}({100 + i})}}")
             results = generator.convert_directory(
                 input_dir=tmp_dir,
                 output_dir=str(output_dir),
-                max_workers=2  # Use 2 workers for testing
+                max_workers=2,  # Use 2 workers for testing
             )
             processing_time = time.time() - start_time
 
@@ -272,7 +273,7 @@ def test_error_handling():
 
         try:
             cpp_code, metadata = generator.convert(invalid_code)
-            if not metadata.get('success', True):
+            if not metadata.get("success", True):
                 print("✅ Error handling works for invalid code")
                 return True
             else:

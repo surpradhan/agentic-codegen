@@ -123,10 +123,7 @@ class MetricsCollector:
             Dict with all metric stats
         """
         return {
-            "metrics": {
-                name: self.get_metric_stats(name)
-                for name in self.metrics.keys()
-            },
+            "metrics": {name: self.get_metric_stats(name) for name in self.metrics.keys()},
             "counters": self.counters.copy(),
         }
 

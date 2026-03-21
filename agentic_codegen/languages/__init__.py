@@ -10,8 +10,8 @@ This module provides abstraction for language-specific handling of:
 
 from .base_handler import TargetLanguageHandler
 from .cpp_handler import CppHandler
-from .rust_handler import RustHandler
 from .go_handler import GoHandler
+from .rust_handler import RustHandler
 
 __all__ = [
     "TargetLanguageHandler",

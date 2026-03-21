@@ -8,18 +8,19 @@ Handles:
 - Execution and performance benchmarking
 """
 
-import subprocess
-import re
-import tempfile
-import os
-import logging
-import time
 import json
-from typing import Dict, List, Tuple, Optional
+import logging
+import os
+import re
+import subprocess
+import tempfile
+import time
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
+from ..utils.exceptions import CompilationError, ExecutionError
+from ..utils.exceptions import TimeoutError as AgentTimeoutError
 from .base_handler import TargetLanguageHandler
-from ..utils.exceptions import CompilationError, ExecutionError, TimeoutError as AgentTimeoutError
 
 logger = logging.getLogger(__name__)
 
@@ -118,10 +119,15 @@ high-performance C++ code.
 
             # Run compiler in syntax-check mode
             result = subprocess.run(
-                [self.compiler_command, "-std=" + self.cpp_standard, "-fsyntax-only", str(source_file)],
+                [
+                    self.compiler_command,
+                    "-std=" + self.cpp_standard,
+                    "-fsyntax-only",
+                    str(source_file),
+                ],
                 capture_output=True,
                 text=True,
-                timeout=10
+                timeout=10,
             )
 
             if result.returncode == 0:
@@ -144,10 +150,7 @@ high-performance C++ code.
             source_file.unlink(missing_ok=True)
 
     def compile_and_execute(
-        self,
-        code: str,
-        timeout: int = 30,
-        test_input: Optional[str] = None
+        self, code: str, timeout: int = 30, test_input: Optional[str] = None
     ) -> Dict:
         """
         Compile and execute C++ code.
@@ -179,11 +182,12 @@ high-performance C++ code.
                     "-Wextra",
                     "-O2",
                     str(source_file),
-                    "-o", str(binary_file)
+                    "-o",
+                    str(binary_file),
                 ],
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
             )
             compilation_time = time.time() - compile_start
 
@@ -192,13 +196,13 @@ high-performance C++ code.
                 error_message = "\n".join(errors) if errors else compile_result.stderr
                 logger.error(f"Compilation failed: {error_message}")
                 return {
-                    'success': False,
-                    'output': '',
-                    'error': error_message,
-                    'stderr': compile_result.stderr,
-                    'compilation_time': compilation_time,
-                    'execution_time': 0,
-                    'return_code': compile_result.returncode
+                    "success": False,
+                    "output": "",
+                    "error": error_message,
+                    "stderr": compile_result.stderr,
+                    "compilation_time": compilation_time,
+                    "execution_time": 0,
+                    "return_code": compile_result.returncode,
                 }
 
             logger.info(f"Compilation successful ({compilation_time:.2f}s)")
@@ -210,43 +214,43 @@ high-performance C++ code.
                 input=test_input,
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
             )
             execution_time = time.time() - exec_start
 
             logger.info(f"Execution successful ({execution_time:.2f}s)")
 
             return {
-                'success': True,
-                'output': exec_result.stdout,
-                'error': '',
-                'stderr': exec_result.stderr,
-                'compilation_time': compilation_time,
-                'execution_time': execution_time,
-                'return_code': exec_result.returncode
+                "success": True,
+                "output": exec_result.stdout,
+                "error": "",
+                "stderr": exec_result.stderr,
+                "compilation_time": compilation_time,
+                "execution_time": execution_time,
+                "return_code": exec_result.returncode,
             }
 
         except subprocess.TimeoutExpired:
             logger.error(f"Execution timeout (>{timeout}s)")
             return {
-                'success': False,
-                'output': '',
-                'error': f'Execution timeout (>{timeout}s)',
-                'stderr': '',
-                'compilation_time': 0,
-                'execution_time': timeout,
-                'return_code': -1
+                "success": False,
+                "output": "",
+                "error": f"Execution timeout (>{timeout}s)",
+                "stderr": "",
+                "compilation_time": 0,
+                "execution_time": timeout,
+                "return_code": -1,
             }
         except Exception as e:
             logger.error(f"Execution error: {e}")
             return {
-                'success': False,
-                'output': '',
-                'error': str(e),
-                'stderr': '',
-                'compilation_time': 0,
-                'execution_time': 0,
-                'return_code': -1
+                "success": False,
+                "output": "",
+                "error": str(e),
+                "stderr": "",
+                "compilation_time": 0,
+                "execution_time": 0,
+                "return_code": -1,
             }
         finally:
             # Cleanup
@@ -304,7 +308,7 @@ high-performance C++ code.
 
         # If regex didn't match, return raw output
         if not errors and compiler_output.strip():
-            errors = compiler_output.strip().split('\n')
+            errors = compiler_output.strip().split("\n")
 
         return errors
 

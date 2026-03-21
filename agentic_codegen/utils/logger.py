@@ -26,9 +26,7 @@ def setup_logger(name: str = "agentic_codegen") -> logging.Logger:
     logger.setLevel(logging.INFO)
 
     # Create formatters
-    formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
+    formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
     # Console handler
     console_handler = logging.StreamHandler(sys.stdout)

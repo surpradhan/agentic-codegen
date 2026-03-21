@@ -3,7 +3,6 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, TypedDict
 
-
 # ============================================================================
 # TypedDicts for Configuration and Context
 # ============================================================================
@@ -200,9 +199,7 @@ class AgentResult:
             "warnings": self.warnings,
             "execution_time_ms": self.execution_time_ms,
             "tokens_used": self.tokens_used,
-            "error_context": self.error_context.to_dict()
-            if self.error_context
-            else None,
+            "error_context": self.error_context.to_dict() if self.error_context else None,
         }
 
 

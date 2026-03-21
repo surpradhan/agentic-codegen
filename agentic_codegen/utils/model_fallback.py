@@ -6,8 +6,8 @@ LLM providers fail.
 """
 
 import logging
-from typing import Dict, List, Optional, Any
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from .exceptions import APIError, ModelError
 
@@ -73,9 +73,7 @@ class ModelFallbackStrategy:
 
         # Fall back to iterating through all models
         model = self.fallback_order[self.current_model_index]
-        self.current_model_index = (self.current_model_index + 1) % len(
-            self.fallback_order
-        )
+        self.current_model_index = (self.current_model_index + 1) % len(self.fallback_order)
         return model
 
     def record_success(self, model: str) -> None:
@@ -103,9 +101,7 @@ class ModelFallbackStrategy:
         """
         if model in self.failure_counts:
             self.failure_counts[model] += 1
-            logger.warning(
-                f"Model {model} failure #{self.failure_counts[model]}: {exception}"
-            )
+            logger.warning(f"Model {model} failure #{self.failure_counts[model]}: {exception}")
 
     def get_success_rate(self, model: str) -> float:
         """
@@ -118,9 +114,7 @@ class ModelFallbackStrategy:
             Success rate as percentage (0-100)
         """
         success = self.success_counts.get(model, 0)
-        total = (
-            success + self.failure_counts.get(model, 0)
-        )
+        total = success + self.failure_counts.get(model, 0)
 
         if total == 0:
             return 100.0  # No data yet
@@ -293,7 +287,9 @@ def initialize_model_manager(config: Dict[str, Any]) -> None:
     """
     global _model_manager
     _model_manager = FallbackModelManager(config)
-    logger.info(f"Model manager initialized with providers: {_model_manager.get_available_providers()}")
+    logger.info(
+        f"Model manager initialized with providers: {_model_manager.get_available_providers()}"
+    )
 
 
 def get_model_manager() -> FallbackModelManager:
@@ -308,7 +304,5 @@ def get_model_manager() -> FallbackModelManager:
     """
     global _model_manager
     if _model_manager is None:
-        raise RuntimeError(
-            "Model manager not initialized. Call initialize_model_manager() first."
-        )
+        raise RuntimeError("Model manager not initialized. Call initialize_model_manager() first.")
     return _model_manager

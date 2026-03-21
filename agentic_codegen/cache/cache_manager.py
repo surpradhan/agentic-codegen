@@ -154,9 +154,7 @@ class OperationCache:
         Returns:
             SHA256 hash
         """
-        params_str = "|".join(
-            f"{k}={str(v)}" for k, v in sorted(kwargs.items())
-        )
+        params_str = "|".join(f"{k}={str(v)}" for k, v in sorted(kwargs.items()))
         return hashlib.sha256(params_str.encode()).hexdigest()
 
     def get(self, operation: str, **kwargs: Any) -> Optional[Any]:

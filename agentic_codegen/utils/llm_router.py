@@ -5,13 +5,14 @@ Provides unified interface for different LLM APIs with intelligent
 provider selection, fallback, and performance tracking.
 """
 
-import time
 import logging
+import time
 from abc import ABC, abstractmethod
-from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
 
-from .exceptions import APIError, ModelError, TimeoutError as AgentTimeoutError
+from .exceptions import APIError, ModelError
+from .exceptions import TimeoutError as AgentTimeoutError
 from .retry import retry
 
 logger = logging.getLogger(__name__)
@@ -168,6 +169,7 @@ class GroqProvider(LLMProvider):
         super().__init__("groq", api_key)
         try:
             from groq import Groq
+
             self.client = Groq(api_key=api_key)
         except ImportError:
             raise ModelError("groq package not installed. Install with: pip install groq")
@@ -243,6 +245,7 @@ class OpenAIProvider(LLMProvider):
         super().__init__("openai", api_key)
         try:
             from openai import OpenAI
+
             self.client = OpenAI(api_key=api_key)
         except ImportError:
             raise ModelError("openai package not installed. Install with: pip install openai")
@@ -318,11 +321,10 @@ class AnthropicProvider(LLMProvider):
         super().__init__("anthropic", api_key)
         try:
             import anthropic
+
             self.client = anthropic.Anthropic(api_key=api_key)
         except ImportError:
-            raise ModelError(
-                "anthropic package not installed. Install with: pip install anthropic"
-            )
+            raise ModelError("anthropic package not installed. Install with: pip install anthropic")
 
     @retry(
         max_attempts=3,
@@ -500,9 +502,7 @@ class LLMRouter:
 
     def get_provider_stats(self) -> Dict[str, Dict[str, Any]]:
         """Get statistics for all providers."""
-        return {
-            name: provider.get_stats() for name, provider in self.providers.items()
-        }
+        return {name: provider.get_stats() for name, provider in self.providers.items()}
 
     def get_available_providers(self) -> List[str]:
         """Get list of available providers."""
@@ -510,11 +510,7 @@ class LLMRouter:
 
     def get_healthy_providers(self) -> List[str]:
         """Get list of healthy providers (>80% success rate)."""
-        return [
-            name
-            for name, provider in self.providers.items()
-            if provider.stats.is_healthy
-        ]
+        return [name for name, provider in self.providers.items() if provider.stats.is_healthy]
 
     def reset_stats(self, provider_name: Optional[str] = None) -> None:
         """Reset provider statistics."""

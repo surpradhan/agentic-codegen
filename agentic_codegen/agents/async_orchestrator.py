@@ -58,9 +58,7 @@ class AsyncOrchestratorAgent:
             "go": GoHandler(),
         }
 
-        self.language_handler = handlers.get(
-            target_language.lower(), CppHandler()
-        )
+        self.language_handler = handlers.get(target_language.lower(), CppHandler())
         logger.info(
             f"AsyncOrchestrator initialized with {self.language_handler.__class__.__name__}"
         )
@@ -99,9 +97,7 @@ class AsyncOrchestratorAgent:
             logger.info(f"Analysis complete: {analysis}")
 
             # Step 2: Translate code
-            generated_code = await self._translate_code_async(
-                python_code, analysis
-            )
+            generated_code = await self._translate_code_async(python_code, analysis)
 
             # Step 3: Optimize code
             optimized_code = await self._optimize_code_async(generated_code)
@@ -110,9 +106,7 @@ class AsyncOrchestratorAgent:
             is_valid = await self._verify_code_async(optimized_code)
 
             if not is_valid and self.max_iterations > 1:
-                optimized_code = await self._refine_code_async(
-                    optimized_code, self.max_iterations
-                )
+                optimized_code = await self._refine_code_async(optimized_code, self.max_iterations)
 
             # Update run with results
             duration_ms = (time.time() - start_time) * 1000
@@ -137,9 +131,7 @@ class AsyncOrchestratorAgent:
 
         except Exception as e:
             logger.error(f"Code generation failed: {e}")
-            self.db.update_run_status(
-                run_id, "failed", success=False, error_message=str(e)
-            )
+            self.db.update_run_status(run_id, "failed", success=False, error_message=str(e))
             raise
 
     async def _analyze_code_async(self, python_code: str) -> Dict[str, Any]:
@@ -174,9 +166,7 @@ class AsyncOrchestratorAgent:
             logger.info("Analysis complete")
             return analysis
 
-    async def _translate_code_async(
-        self, python_code: str, analysis: Dict[str, Any]
-    ) -> str:
+    async def _translate_code_async(self, python_code: str, analysis: Dict[str, Any]) -> str:
         """Translate code asynchronously using LLM.
 
         Args:
@@ -268,9 +258,7 @@ class AsyncOrchestratorAgent:
             logger.info("Code verification passed")
             return True
 
-    async def _refine_code_async(
-        self, code: str, iterations: int
-    ) -> str:
+    async def _refine_code_async(self, code: str, iterations: int) -> str:
         """Refine code iteratively asynchronously.
 
         Args:

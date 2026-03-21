@@ -4,7 +4,8 @@ Multi-Language Translator Agent - Converts Python to multiple target languages.
 Supports C++, Rust, Go, Julia, and Swift with language-specific optimizations.
 """
 
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
 from ..utils.logger import setup_logger
 from ..utils.system_info import get_system_info
 
@@ -23,59 +24,61 @@ class MultiLangTranslatorAgent:
 
         # Language configurations
         self.language_configs = {
-            'cpp': {
-                'name': 'C++',
-                'version': 'C++17',
-                'compiler': 'clang++',
-                'flags': '-std=c++17 -Ofast -mcpu=native -flto=thin -fvisibility=hidden -DNDEBUG',
-                'extensions': ['.cpp', '.hpp'],
-                'paradigm': 'object-oriented',
-                'memory_management': 'manual',
-                'concurrency': 'threads'
+            "cpp": {
+                "name": "C++",
+                "version": "C++17",
+                "compiler": "clang++",
+                "flags": "-std=c++17 -Ofast -mcpu=native -flto=thin -fvisibility=hidden -DNDEBUG",
+                "extensions": [".cpp", ".hpp"],
+                "paradigm": "object-oriented",
+                "memory_management": "manual",
+                "concurrency": "threads",
             },
-            'rust': {
-                'name': 'Rust',
-                'version': '2021 Edition',
-                'compiler': 'rustc',
-                'flags': '--release',
-                'extensions': ['.rs'],
-                'paradigm': 'functional',
-                'memory_management': 'ownership',
-                'concurrency': 'async/await'
+            "rust": {
+                "name": "Rust",
+                "version": "2021 Edition",
+                "compiler": "rustc",
+                "flags": "--release",
+                "extensions": [".rs"],
+                "paradigm": "functional",
+                "memory_management": "ownership",
+                "concurrency": "async/await",
             },
-            'go': {
-                'name': 'Go',
-                'version': '1.21+',
-                'compiler': 'go',
-                'flags': 'build -ldflags="-s -w"',
-                'extensions': ['.go'],
-                'paradigm': 'concurrent',
-                'memory_management': 'garbage collected',
-                'concurrency': 'goroutines'
+            "go": {
+                "name": "Go",
+                "version": "1.21+",
+                "compiler": "go",
+                "flags": 'build -ldflags="-s -w"',
+                "extensions": [".go"],
+                "paradigm": "concurrent",
+                "memory_management": "garbage collected",
+                "concurrency": "goroutines",
             },
-            'julia': {
-                'name': 'Julia',
-                'version': '1.9+',
-                'compiler': 'julia',
-                'flags': '--optimize=3',
-                'extensions': ['.jl'],
-                'paradigm': 'multiple dispatch',
-                'memory_management': 'garbage collected',
-                'concurrency': 'tasks'
+            "julia": {
+                "name": "Julia",
+                "version": "1.9+",
+                "compiler": "julia",
+                "flags": "--optimize=3",
+                "extensions": [".jl"],
+                "paradigm": "multiple dispatch",
+                "memory_management": "garbage collected",
+                "concurrency": "tasks",
             },
-            'swift': {
-                'name': 'Swift',
-                'version': '5.9+',
-                'compiler': 'swiftc',
-                'flags': '-O -whole-module-optimization',
-                'extensions': ['.swift'],
-                'paradigm': 'protocol-oriented',
-                'memory_management': 'ARC',
-                'concurrency': 'async/await'
-            }
+            "swift": {
+                "name": "Swift",
+                "version": "5.9+",
+                "compiler": "swiftc",
+                "flags": "-O -whole-module-optimization",
+                "extensions": [".swift"],
+                "paradigm": "protocol-oriented",
+                "memory_management": "ARC",
+                "concurrency": "async/await",
+            },
         }
 
-    def translate(self, python_code: str, analysis: Dict[str, Any], target_lang: str = 'cpp') -> str:
+    def translate(
+        self, python_code: str, analysis: Dict[str, Any], target_lang: str = "cpp"
+    ) -> str:
         """
         Translate Python code to the specified target language.
 
@@ -97,20 +100,20 @@ class MultiLangTranslatorAgent:
 
             messages = [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
+                {"role": "user", "content": user_prompt},
             ]
 
             logger.debug(f"Sending {target_lang} translation request to LLM")
 
             # Use reasoning effort for supported models
-            reasoning_effort = "high" if 'gpt' in self.model else None
+            reasoning_effort = "high" if "gpt" in self.model else None
 
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 reasoning_effort=reasoning_effort,
                 temperature=0.1,  # Low temperature for consistent output
-                max_tokens=6000  # Larger limit for complex translations
+                max_tokens=6000,  # Larger limit for complex translations
             )
 
             generated_code = response.choices[0].message.content
@@ -126,7 +129,7 @@ class MultiLangTranslatorAgent:
     def _build_system_prompt(self, analysis: Dict[str, Any], target_lang: str) -> str:
         """Build system prompt with language-specific context."""
         config = self.language_configs[target_lang]
-        complexity = analysis.get('complexity', 1)
+        complexity = analysis.get("complexity", 1)
 
         prompt = f"""You are an expert {config['name']} developer specializing in converting Python code to high-performance {config['name']}.
 
@@ -154,7 +157,7 @@ REQUIREMENTS:
 """
 
         # Language-specific optimizations
-        if target_lang == 'cpp':
+        if target_lang == "cpp":
             prompt += """
 C++ SPECIFIC:
 - Use std::vector for dynamic arrays
@@ -163,7 +166,7 @@ C++ SPECIFIC:
 - Use smart pointers for heap allocation
 - Implement RAII pattern
 """
-        elif target_lang == 'rust':
+        elif target_lang == "rust":
             prompt += """
 RUST SPECIFIC:
 - Use ownership and borrowing correctly
@@ -172,7 +175,7 @@ RUST SPECIFIC:
 - Implement proper error handling with Result<T, E>
 - Use iterators and functional programming
 """
-        elif target_lang == 'go':
+        elif target_lang == "go":
             prompt += """
 GO SPECIFIC:
 - Use goroutines for concurrency if applicable
@@ -181,7 +184,7 @@ GO SPECIFIC:
 - Handle errors explicitly
 - Use channels for communication
 """
-        elif target_lang == 'julia':
+        elif target_lang == "julia":
             prompt += """
 JULIA SPECIFIC:
 - Use multiple dispatch effectively
@@ -190,7 +193,7 @@ JULIA SPECIFIC:
 - Implement type stability
 - Use macros if beneficial
 """
-        elif target_lang == 'swift':
+        elif target_lang == "swift":
             prompt += """
 SWIFT SPECIFIC:
 - Use protocol-oriented programming
@@ -203,13 +206,19 @@ SWIFT SPECIFIC:
         prompt += f"\nSYSTEM INFO: {self.system_info}"
         return prompt
 
-    def _build_user_prompt(self, python_code: str, analysis: Dict[str, Any], target_lang: str) -> str:
+    def _build_user_prompt(
+        self, python_code: str, analysis: Dict[str, Any], target_lang: str
+    ) -> str:
         """Build user prompt with Python code and conversion guidance."""
         config = self.language_configs[target_lang]
 
         # Generate conversion hints based on analysis
         hints = self._generate_conversion_hints(analysis, target_lang)
-        hints_text = "\n".join(f"- {hint}" for hint in hints) if hints else "Use standard conversion practices."
+        hints_text = (
+            "\n".join(f"- {hint}" for hint in hints)
+            if hints
+            else "Use standard conversion practices."
+        )
 
         prompt = f"""Convert this Python code to high-performance {config['name']}:
 
@@ -229,42 +238,42 @@ Ensure the {config['name']} code produces identical output with optimal performa
         hints = []
 
         # General hints
-        if analysis.get('has_recursion'):
+        if analysis.get("has_recursion"):
             hints.append("Handle recursive functions carefully - ensure proper base cases")
 
-        if analysis.get('classes', 0) > 0:
-            if target_lang in ['cpp', 'swift']:
+        if analysis.get("classes", 0) > 0:
+            if target_lang in ["cpp", "swift"]:
                 hints.append("Convert Python classes to appropriate language constructs")
-            elif target_lang == 'rust':
+            elif target_lang == "rust":
                 hints.append("Use structs and impl blocks for class-like behavior")
-            elif target_lang == 'go':
+            elif target_lang == "go":
                 hints.append("Use structs and methods for object-oriented patterns")
 
         # Language-specific data structure hints
-        data_structures = analysis.get('data_structures', {})
+        data_structures = analysis.get("data_structures", {})
 
-        if data_structures.get('lists', 0) > 0:
-            if target_lang == 'cpp':
+        if data_structures.get("lists", 0) > 0:
+            if target_lang == "cpp":
                 hints.append("Convert Python lists to std::vector")
-            elif target_lang == 'rust':
+            elif target_lang == "rust":
                 hints.append("Convert Python lists to Vec<T>")
-            elif target_lang == 'go':
+            elif target_lang == "go":
                 hints.append("Convert Python lists to slices []T")
-            elif target_lang == 'swift':
+            elif target_lang == "swift":
                 hints.append("Convert Python lists to Array<T>")
-            elif target_lang == 'julia':
+            elif target_lang == "julia":
                 hints.append("Convert Python lists to arrays")
 
-        if data_structures.get('dicts', 0) > 0:
-            if target_lang == 'cpp':
+        if data_structures.get("dicts", 0) > 0:
+            if target_lang == "cpp":
                 hints.append("Convert Python dicts to std::unordered_map")
-            elif target_lang == 'rust':
+            elif target_lang == "rust":
                 hints.append("Convert Python dicts to HashMap<K, V>")
-            elif target_lang == 'go':
+            elif target_lang == "go":
                 hints.append("Convert Python dicts to map[K]V")
-            elif target_lang == 'swift':
+            elif target_lang == "swift":
                 hints.append("Convert Python dicts to Dictionary<K, V>")
-            elif target_lang == 'julia':
+            elif target_lang == "julia":
                 hints.append("Convert Python dicts to Dict{K, V}")
 
         return hints
@@ -275,19 +284,19 @@ Ensure the {config['name']} code produces identical output with optimal performa
         code = code.replace(f"```{target_lang}", "").replace("```", "")
 
         # Language-specific cleaning
-        if target_lang == 'cpp':
+        if target_lang == "cpp":
             code = code.replace("```c++", "").replace("```cpp", "")
-        elif target_lang == 'rust':
+        elif target_lang == "rust":
             code = code.replace("```rust", "")
-        elif target_lang == 'go':
+        elif target_lang == "go":
             code = code.replace("```go", "")
-        elif target_lang == 'swift':
+        elif target_lang == "swift":
             code = code.replace("```swift", "")
-        elif target_lang == 'julia':
+        elif target_lang == "julia":
             code = code.replace("```julia", "")
 
         # Remove common prefixes and clean up
-        lines = code.strip().split('\n')
+        lines = code.strip().split("\n")
         cleaned_lines = []
 
         for line in lines:
@@ -297,34 +306,34 @@ Ensure the {config['name']} code produces identical output with optimal performa
                 continue
             cleaned_lines.append(line)
 
-        return '\n'.join(cleaned_lines).strip()
+        return "\n".join(cleaned_lines).strip()
 
     def _generate_fallback_code(self, python_code: str, target_lang: str) -> str:
         """Generate fallback code when translation fails."""
         config = self.language_configs[target_lang]
 
         fallback_templates = {
-            'cpp': '''#include <iostream>
+            "cpp": """#include <iostream>
 #include <string>
 
 int main() {
     std::cout << "Translation failed - please check input code" << std::endl;
     return 1;
-}''',
-            'rust': '''fn main() {
+}""",
+            "rust": """fn main() {
     println!("Translation failed - please check input code");
-}''',
-            'go': '''package main
+}""",
+            "go": """package main
 
 import "fmt"
 
 func main() {
     fmt.Println("Translation failed - please check input code")
-}''',
-            'swift': '''import Foundation
+}""",
+            "swift": """import Foundation
 
-print("Translation failed - please check input code")''',
-            'julia': '''println("Translation failed - please check input code")'''
+print("Translation failed - please check input code")""",
+            "julia": """println("Translation failed - please check input code")""",
         }
 
         logger.warning(f"Using fallback code for {target_lang}")

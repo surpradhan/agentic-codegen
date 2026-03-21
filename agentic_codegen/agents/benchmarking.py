@@ -4,11 +4,12 @@ Benchmarking Agent - Performance comparison and analysis.
 Compares Python vs C++ performance, analyzes bottlenecks, and provides optimization insights.
 """
 
-import time
 import statistics
-from typing import Dict, Any, List
+import time
+from typing import Any, Dict, List
+
+from ..utils.executor import compile_and_run_cpp, run_python_code
 from ..utils.logger import get_logger
-from ..utils.executor import run_python_code, compile_and_run_cpp
 
 logger = get_logger(__name__)
 
@@ -34,12 +35,12 @@ class BenchmarkingAgent:
         logger.info(f"Starting performance benchmark with {iterations} iterations")
 
         results = {
-            'iterations': iterations,
-            'python_times': [],
-            'cpp_times': [],
-            'python_output': '',
-            'cpp_output': '',
-            'analysis': {}
+            "iterations": iterations,
+            "python_times": [],
+            "cpp_times": [],
+            "python_output": "",
+            "cpp_output": "",
+            "analysis": {},
         }
 
         try:
@@ -51,16 +52,18 @@ class BenchmarkingAgent:
 
             # Check if conversion was successful
             if not cpp_code or len(cpp_code.strip()) == 0:
-                if 'error' in metadata:
+                if "error" in metadata:
                     raise ValueError(f"Code generation failed: {metadata['error']}")
                 else:
                     raise ValueError("Generated C++ code is empty")
 
             if len(cpp_code.strip()) < 50:  # Very short code is likely invalid
-                logger.warning(f"Generated C++ code is very short ({len(cpp_code)} chars), may be invalid")
+                logger.warning(
+                    f"Generated C++ code is very short ({len(cpp_code)} chars), may be invalid"
+                )
 
-            results['cpp_code'] = cpp_code
-            results['conversion_metadata'] = metadata
+            results["cpp_code"] = cpp_code
+            results["conversion_metadata"] = metadata
 
             # Run benchmarks
             python_times = []
@@ -86,42 +89,47 @@ class BenchmarkingAgent:
                     cpp_times.append(cpp_time)
                 else:
                     logger.warning(f"C++ benchmark failed on iteration {i + 1}")
-                    cpp_times.append(float('inf'))
+                    cpp_times.append(float("inf"))
 
             # Calculate statistics (handle infinite values)
-            valid_cpp_times = [t for t in cpp_times if t != float('inf')]
-            cpp_time_avg = statistics.mean(valid_cpp_times) if valid_cpp_times else float('inf')
+            valid_cpp_times = [t for t in cpp_times if t != float("inf")]
+            cpp_time_avg = statistics.mean(valid_cpp_times) if valid_cpp_times else float("inf")
             cpp_time_std = statistics.stdev(valid_cpp_times) if len(valid_cpp_times) > 1 else 0
 
-            results.update({
-                'python_times': python_times,
-                'cpp_times': cpp_times,
-                'python_output': python_output,
-                'cpp_output': cpp_output,
-                'python_time_avg': statistics.mean(python_times) if python_times else 0,
-                'cpp_time_avg': cpp_time_avg,
-                'python_time_std': statistics.stdev(python_times) if len(python_times) > 1 else 0,
-                'cpp_time_std': cpp_time_std,
-            })
+            results.update(
+                {
+                    "python_times": python_times,
+                    "cpp_times": cpp_times,
+                    "python_output": python_output,
+                    "cpp_output": cpp_output,
+                    "python_time_avg": statistics.mean(python_times) if python_times else 0,
+                    "cpp_time_avg": cpp_time_avg,
+                    "python_time_std": statistics.stdev(python_times)
+                    if len(python_times) > 1
+                    else 0,
+                    "cpp_time_std": cpp_time_std,
+                }
+            )
 
             # Calculate speedup
-            if results['cpp_time_avg'] > 0:
-                results['speedup'] = results['python_time_avg'] / results['cpp_time_avg']
+            if results["cpp_time_avg"] > 0:
+                results["speedup"] = results["python_time_avg"] / results["cpp_time_avg"]
             else:
-                results['speedup'] = float('inf')
+                results["speedup"] = float("inf")
 
             # Performance analysis (create basic analysis since we don't have detailed metrics)
             basic_analysis = {
-                'data_structures': {},
-                'loops': 0,
-                'has_recursion': 'recursive' in python_code.lower() or 'fibonacci' in python_code.lower(),
-                'code_metrics': {'ast_nodes': len(python_code.split())}
+                "data_structures": {},
+                "loops": 0,
+                "has_recursion": "recursive" in python_code.lower()
+                or "fibonacci" in python_code.lower(),
+                "code_metrics": {"ast_nodes": len(python_code.split())},
             }
-            results['analysis'] = self._analyze_performance(results, basic_analysis)
+            results["analysis"] = self._analyze_performance(results, basic_analysis)
 
         except Exception as e:
             logger.error(f"Benchmark failed: {e}")
-            results['error'] = str(e)
+            results["error"] = str(e)
 
         return results
 
@@ -130,9 +138,9 @@ class BenchmarkingAgent:
         import re
 
         patterns = [
-            r'Execution Time:\s*([0-9.]+)\s*seconds?',
-            r'Time:\s*([0-9.]+)\s*s\b',
-            r'([0-9.]+)\s*seconds?\s*$'
+            r"Execution Time:\s*([0-9.]+)\s*seconds?",
+            r"Time:\s*([0-9.]+)\s*s\b",
+            r"([0-9.]+)\s*seconds?\s*$",
         ]
 
         for pattern in patterns:
@@ -147,20 +155,29 @@ class BenchmarkingAgent:
 
     def _benchmark_cpp_execution(self, cpp_code: str) -> float:
         """Benchmark C++ code execution time directly."""
-        import tempfile
         import subprocess
+        import tempfile
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.cpp', delete=False) as cpp_file:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".cpp", delete=False) as cpp_file:
             cpp_file.write(cpp_code)
             cpp_file_path = cpp_file.name
 
-        exe_path = cpp_file_path.replace('.cpp', '')
+        exe_path = cpp_file_path.replace(".cpp", "")
 
         try:
             # Compile
-            compile_cmd = ['clang++', '-std=c++17', '-Ofast', '-mcpu=native',
-                          '-flto=thin', '-fvisibility=hidden', '-DNDEBUG',
-                          cpp_file_path, '-o', exe_path]
+            compile_cmd = [
+                "clang++",
+                "-std=c++17",
+                "-Ofast",
+                "-mcpu=native",
+                "-flto=thin",
+                "-fvisibility=hidden",
+                "-DNDEBUG",
+                cpp_file_path,
+                "-o",
+                exe_path,
+            ]
 
             subprocess.run(compile_cmd, check=True, capture_output=True)
 
@@ -172,77 +189,86 @@ class BenchmarkingAgent:
             return execution_time
 
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-            return float('inf')
+            return float("inf")
 
         finally:
             # Cleanup
             import os
+
             try:
                 os.unlink(cpp_file_path)
                 os.unlink(exe_path)
             except OSError:
                 pass
 
-    def _analyze_performance(self, results: Dict[str, Any], analysis: Dict[str, Any]) -> Dict[str, Any]:
+    def _analyze_performance(
+        self, results: Dict[str, Any], analysis: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Analyze benchmark results and provide insights."""
         analysis_result = {
-            'performance_level': 'unknown',
-            'bottlenecks': [],
-            'recommendations': [],
-            'metrics': {}
+            "performance_level": "unknown",
+            "bottlenecks": [],
+            "recommendations": [],
+            "metrics": {},
         }
 
-        speedup = results.get('speedup', 0)
-        python_avg = results.get('python_time_avg', 0)
-        cpp_avg = results.get('cpp_time_avg', 0)
+        speedup = results.get("speedup", 0)
+        python_avg = results.get("python_time_avg", 0)
+        cpp_avg = results.get("cpp_time_avg", 0)
 
         # Performance level classification
         if speedup >= 10:
-            analysis_result['performance_level'] = 'excellent'
+            analysis_result["performance_level"] = "excellent"
         elif speedup >= 5:
-            analysis_result['performance_level'] = 'good'
+            analysis_result["performance_level"] = "good"
         elif speedup >= 2:
-            analysis_result['performance_level'] = 'moderate'
+            analysis_result["performance_level"] = "moderate"
         else:
-            analysis_result['performance_level'] = 'poor'
+            analysis_result["performance_level"] = "poor"
 
         # Identify bottlenecks
-        if analysis.get('data_structures', {}).get('lists', 0) > 5:
-            analysis_result['bottlenecks'].append('frequent_list_operations')
-            analysis_result['recommendations'].append('Consider using arrays or vectors for bulk operations')
+        if analysis.get("data_structures", {}).get("lists", 0) > 5:
+            analysis_result["bottlenecks"].append("frequent_list_operations")
+            analysis_result["recommendations"].append(
+                "Consider using arrays or vectors for bulk operations"
+            )
 
-        if analysis.get('loops', 0) > 10:
-            analysis_result['bottlenecks'].append('nested_loops')
-            analysis_result['recommendations'].append('Review loop optimization opportunities')
+        if analysis.get("loops", 0) > 10:
+            analysis_result["bottlenecks"].append("nested_loops")
+            analysis_result["recommendations"].append("Review loop optimization opportunities")
 
-        if analysis.get('has_recursion'):
-            analysis_result['bottlenecks'].append('recursion')
-            analysis_result['recommendations'].append('Consider iterative solutions for better performance')
+        if analysis.get("has_recursion"):
+            analysis_result["bottlenecks"].append("recursion")
+            analysis_result["recommendations"].append(
+                "Consider iterative solutions for better performance"
+            )
 
         # Memory usage estimation
-        if analysis.get('code_metrics', {}).get('ast_nodes', 0) > 1000:
-            analysis_result['bottlenecks'].append('complex_code')
-            analysis_result['recommendations'].append('Consider breaking into smaller functions')
+        if analysis.get("code_metrics", {}).get("ast_nodes", 0) > 1000:
+            analysis_result["bottlenecks"].append("complex_code")
+            analysis_result["recommendations"].append("Consider breaking into smaller functions")
 
         # Metrics
-        analysis_result['metrics'] = {
-            'speedup_factor': speedup,
-            'python_efficiency': 1.0 / python_avg if python_avg > 0 else 0,
-            'cpp_efficiency': 1.0 / cpp_avg if cpp_avg > 0 else 0,
-            'consistency_score': self._calculate_consistency_score(results)
+        analysis_result["metrics"] = {
+            "speedup_factor": speedup,
+            "python_efficiency": 1.0 / python_avg if python_avg > 0 else 0,
+            "cpp_efficiency": 1.0 / cpp_avg if cpp_avg > 0 else 0,
+            "consistency_score": self._calculate_consistency_score(results),
         }
 
         return analysis_result
 
     def _calculate_consistency_score(self, results: Dict[str, Any]) -> float:
         """Calculate consistency score based on timing variance."""
-        python_std = results.get('python_time_std', 0)
-        cpp_std = results.get('cpp_time_std', 0)
-        python_avg = results.get('python_time_avg', 1)
+        python_std = results.get("python_time_std", 0)
+        cpp_std = results.get("cpp_time_std", 0)
+        python_avg = results.get("python_time_avg", 1)
 
         # Normalize standard deviations
         python_cv = python_std / python_avg if python_avg > 0 else 0
-        cpp_cv = cpp_std / results.get('cpp_time_avg', 1) if results.get('cpp_time_avg', 0) > 0 else 0
+        cpp_cv = (
+            cpp_std / results.get("cpp_time_avg", 1) if results.get("cpp_time_avg", 0) > 0 else 0
+        )
 
         # Average coefficient of variation (lower is better)
         avg_cv = (python_cv + cpp_cv) / 2
@@ -260,18 +286,14 @@ class BenchmarkingAgent:
         Returns:
             Comparison results
         """
-        comparison = {
-            'implementations': [],
-            'ranking': [],
-            'insights': []
-        }
+        comparison = {"implementations": [], "ranking": [], "insights": []}
 
         for impl in implementations:
-            name = impl.get('name', 'unknown')
-            language = impl.get('language', 'unknown')
-            code = impl.get('code', '')
+            name = impl.get("name", "unknown")
+            language = impl.get("language", "unknown")
+            code = impl.get("code", "")
 
-            if language.lower() == 'python':
+            if language.lower() == "python":
                 # Benchmark Python
                 times = []
                 for _ in range(3):
@@ -280,40 +302,46 @@ class BenchmarkingAgent:
                     times.append(time.perf_counter() - start)
 
                 avg_time = statistics.mean(times)
-                comparison['implementations'].append({
-                    'name': name,
-                    'language': language,
-                    'avg_time': avg_time,
-                    'efficiency': 1.0 / avg_time if avg_time > 0 else 0
-                })
+                comparison["implementations"].append(
+                    {
+                        "name": name,
+                        "language": language,
+                        "avg_time": avg_time,
+                        "efficiency": 1.0 / avg_time if avg_time > 0 else 0,
+                    }
+                )
 
-            elif language.lower() == 'cpp':
+            elif language.lower() == "cpp":
                 # Benchmark C++
                 success, output = compile_and_run_cpp(code)
                 if success:
                     exec_time = self._extract_timing(output) or self._benchmark_cpp_execution(code)
-                    comparison['implementations'].append({
-                        'name': name,
-                        'language': language,
-                        'avg_time': exec_time,
-                        'efficiency': 1.0 / exec_time if exec_time > 0 else 0
-                    })
+                    comparison["implementations"].append(
+                        {
+                            "name": name,
+                            "language": language,
+                            "avg_time": exec_time,
+                            "efficiency": 1.0 / exec_time if exec_time > 0 else 0,
+                        }
+                    )
 
         # Rank implementations by efficiency
-        comparison['ranking'] = sorted(
-            comparison['implementations'],
-            key=lambda x: x.get('efficiency', 0),
-            reverse=True
+        comparison["ranking"] = sorted(
+            comparison["implementations"], key=lambda x: x.get("efficiency", 0), reverse=True
         )
 
         # Generate insights
-        if len(comparison['ranking']) >= 2:
-            best = comparison['ranking'][0]
-            worst = comparison['ranking'][-1]
-            speedup = worst.get('avg_time', 1) / best.get('avg_time', 1) if best.get('avg_time', 0) > 0 else 1
+        if len(comparison["ranking"]) >= 2:
+            best = comparison["ranking"][0]
+            worst = comparison["ranking"][-1]
+            speedup = (
+                worst.get("avg_time", 1) / best.get("avg_time", 1)
+                if best.get("avg_time", 0) > 0
+                else 1
+            )
 
-            comparison['insights'].append(f"Best performer: {best['name']} ({best['language']})")
-            comparison['insights'].append(f"Worst performer: {worst['name']} ({worst['language']})")
-            comparison['insights'].append(f"Maximum speedup: {speedup:.1f}x")
+            comparison["insights"].append(f"Best performer: {best['name']} ({best['language']})")
+            comparison["insights"].append(f"Worst performer: {worst['name']} ({worst['language']})")
+            comparison["insights"].append(f"Maximum speedup: {speedup:.1f}x")
 
         return comparison

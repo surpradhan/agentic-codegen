@@ -18,11 +18,7 @@ from agentic_codegen.db import get_db
 from agentic_codegen.db.setup import verify_database
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
-from agentic_codegen.types.agent_types import (
-    AgentResult,
-    CodeAnalysis,
-    ValidationResult,
-)
+from agentic_codegen.types.agent_types import AgentResult, CodeAnalysis, ValidationResult
 from agentic_codegen.utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -225,9 +221,7 @@ class Phase2Verification:
 
             # Test CodeAnalysisCache
             code = "def test(): pass"
-            analysis = CodeAnalysis(
-                complexity=1, has_recursion=False, functions=1, classes=0
-            )
+            analysis = CodeAnalysis(complexity=1, has_recursion=False, functions=1, classes=0)
             analysis_cache = get_code_analysis_cache()
             analysis_cache.put(code, analysis)
             if analysis_cache.get(code):

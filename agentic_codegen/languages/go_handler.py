@@ -8,14 +8,14 @@ Handles:
 - Execution and benchmarking
 """
 
-import subprocess
-import re
-import tempfile
-import os
 import logging
+import os
+import re
+import subprocess
+import tempfile
 import time
-from typing import Dict, List, Tuple, Optional
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 from .base_handler import TargetLanguageHandler
 
@@ -114,10 +114,7 @@ efficient Go code.
 
             # Check syntax with go vet
             result = subprocess.run(
-                ["go", "vet", str(source_file)],
-                capture_output=True,
-                text=True,
-                timeout=10
+                ["go", "vet", str(source_file)], capture_output=True, text=True, timeout=10
             )
 
             if result.returncode == 0:
@@ -138,10 +135,7 @@ efficient Go code.
             source_file.unlink(missing_ok=True)
 
     def compile_and_execute(
-        self,
-        code: str,
-        timeout: int = 30,
-        test_input: Optional[str] = None
+        self, code: str, timeout: int = 30, test_input: Optional[str] = None
     ) -> Dict:
         """
         Compile and execute Go code.
@@ -169,7 +163,7 @@ efficient Go code.
                 ["go", "build", "-o", str(binary_file), str(source_file)],
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
             )
             compilation_time = time.time() - compile_start
 
@@ -178,13 +172,13 @@ efficient Go code.
                 error_message = "\n".join(errors) if errors else compile_result.stderr
                 logger.error(f"Compilation failed: {error_message}")
                 return {
-                    'success': False,
-                    'output': '',
-                    'error': error_message,
-                    'stderr': compile_result.stderr,
-                    'compilation_time': compilation_time,
-                    'execution_time': 0,
-                    'return_code': compile_result.returncode
+                    "success": False,
+                    "output": "",
+                    "error": error_message,
+                    "stderr": compile_result.stderr,
+                    "compilation_time": compilation_time,
+                    "execution_time": 0,
+                    "return_code": compile_result.returncode,
                 }
 
             logger.info(f"Compilation successful ({compilation_time:.2f}s)")
@@ -196,43 +190,43 @@ efficient Go code.
                 input=test_input,
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
             )
             execution_time = time.time() - exec_start
 
             logger.info(f"Execution successful ({execution_time:.2f}s)")
 
             return {
-                'success': True,
-                'output': exec_result.stdout,
-                'error': '',
-                'stderr': exec_result.stderr,
-                'compilation_time': compilation_time,
-                'execution_time': execution_time,
-                'return_code': exec_result.returncode
+                "success": True,
+                "output": exec_result.stdout,
+                "error": "",
+                "stderr": exec_result.stderr,
+                "compilation_time": compilation_time,
+                "execution_time": execution_time,
+                "return_code": exec_result.returncode,
             }
 
         except subprocess.TimeoutExpired:
             logger.error(f"Execution timeout (>{timeout}s)")
             return {
-                'success': False,
-                'output': '',
-                'error': f'Execution timeout (>{timeout}s)',
-                'stderr': '',
-                'compilation_time': 0,
-                'execution_time': timeout,
-                'return_code': -1
+                "success": False,
+                "output": "",
+                "error": f"Execution timeout (>{timeout}s)",
+                "stderr": "",
+                "compilation_time": 0,
+                "execution_time": timeout,
+                "return_code": -1,
             }
         except Exception as e:
             logger.error(f"Execution error: {e}")
             return {
-                'success': False,
-                'output': '',
-                'error': str(e),
-                'stderr': '',
-                'compilation_time': 0,
-                'execution_time': 0,
-                'return_code': -1
+                "success": False,
+                "output": "",
+                "error": str(e),
+                "stderr": "",
+                "compilation_time": 0,
+                "execution_time": 0,
+                "return_code": -1,
             }
         finally:
             source_file.unlink(missing_ok=True)
@@ -272,7 +266,7 @@ efficient Go code.
         Returns:
             List of formatted error messages
         """
-        lines = compiler_output.strip().split('\n')
+        lines = compiler_output.strip().split("\n")
         errors = [line for line in lines if line.strip()]
         return errors if errors else [compiler_output.strip()]
 

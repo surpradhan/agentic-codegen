@@ -9,9 +9,9 @@ Each language handler encapsulates:
 5. Error detection and recovery
 """
 
-from abc import ABC, abstractmethod
-from typing import Dict, List, Tuple, Optional
 import logging
+from abc import ABC, abstractmethod
+from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -84,10 +84,7 @@ class TargetLanguageHandler(ABC):
 
     @abstractmethod
     def compile_and_execute(
-        self,
-        code: str,
-        timeout: int = 30,
-        test_input: Optional[str] = None
+        self, code: str, timeout: int = 30, test_input: Optional[str] = None
     ) -> Dict:
         """
         Compile and execute the generated code.
@@ -134,12 +131,7 @@ class TargetLanguageHandler(ABC):
         """
         pass
 
-    def benchmark(
-        self,
-        code: str,
-        iterations: int = 5,
-        timeout: int = 30
-    ) -> Dict:
+    def benchmark(self, code: str, iterations: int = 5, timeout: int = 30) -> Dict:
         """
         Benchmark the execution performance of generated code.
 
@@ -159,8 +151,8 @@ class TargetLanguageHandler(ABC):
                 - 'std_dev' (float): Standard deviation
                 - 'error' (str): Error message if benchmarking failed
         """
-        import time
         import statistics
+        import time
 
         logger.info(f"Benchmarking {self.language_name} code ({iterations} iterations)")
 
@@ -170,9 +162,11 @@ class TargetLanguageHandler(ABC):
         for i in range(iterations):
             try:
                 result = self.compile_and_execute(code, timeout=timeout)
-                if result['success']:
-                    execution_times.append(result.get('execution_time', 0))
-                    logger.debug(f"Iteration {i+1}/{iterations}: {result.get('execution_time', 0):.4f}s")
+                if result["success"]:
+                    execution_times.append(result.get("execution_time", 0))
+                    logger.debug(
+                        f"Iteration {i+1}/{iterations}: {result.get('execution_time', 0):.4f}s"
+                    )
                 else:
                     errors.append(f"Iteration {i+1}: {result.get('error', 'Unknown error')}")
             except Exception as e:
@@ -180,21 +174,21 @@ class TargetLanguageHandler(ABC):
 
         if not execution_times:
             return {
-                'success': False,
-                'iterations': 0,
-                'times': [],
-                'error': f"No successful iterations. Errors: {errors}"
+                "success": False,
+                "iterations": 0,
+                "times": [],
+                "error": f"No successful iterations. Errors: {errors}",
             }
 
         return {
-            'success': True,
-            'iterations': len(execution_times),
-            'times': execution_times,
-            'min_time': min(execution_times),
-            'max_time': max(execution_times),
-            'avg_time': statistics.mean(execution_times),
-            'std_dev': statistics.stdev(execution_times) if len(execution_times) > 1 else 0,
-            'error': None
+            "success": True,
+            "iterations": len(execution_times),
+            "times": execution_times,
+            "min_time": min(execution_times),
+            "max_time": max(execution_times),
+            "avg_time": statistics.mean(execution_times),
+            "std_dev": statistics.stdev(execution_times) if len(execution_times) > 1 else 0,
+            "error": None,
         }
 
     def generate_sample_code(self) -> str:

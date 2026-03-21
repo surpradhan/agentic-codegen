@@ -4,11 +4,13 @@ Memory management and cleanup utilities.
 
 import gc
 import os
-import psutil
 import tempfile
 import time
 from pathlib import Path
 from typing import List, Optional
+
+import psutil
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -34,7 +36,9 @@ class MemoryManager:
         self.memory_history = []
         self.max_history_size = 100
 
-        logger.info(f"Memory manager initialized: max_memory={max_memory_mb}MB, cleanup_interval={cleanup_interval}s")
+        logger.info(
+            f"Memory manager initialized: max_memory={max_memory_mb}MB, cleanup_interval={cleanup_interval}s"
+        )
 
     def check_memory_usage(self) -> bool:
         """
@@ -52,7 +56,9 @@ class MemoryManager:
                 self.memory_history.pop(0)
 
             if memory_mb > self.max_memory_mb:
-                logger.warning(f"Memory usage ({memory_mb:.1f}MB) exceeds threshold ({self.max_memory_mb}MB)")
+                logger.warning(
+                    f"Memory usage ({memory_mb:.1f}MB) exceeds threshold ({self.max_memory_mb}MB)"
+                )
                 self.force_cleanup()
                 return True
 
@@ -142,12 +148,12 @@ class MemoryManager:
             mem_percent = self.process.memory_percent()
 
             return {
-                'rss_mb': mem_info.rss / (1024 * 1024),
-                'vms_mb': mem_info.vms / (1024 * 1024),
-                'percent': mem_percent,
-                'max_allowed_mb': self.max_memory_mb,
-                'history_size': len(self.memory_history),
-                'last_cleanup': self.last_cleanup
+                "rss_mb": mem_info.rss / (1024 * 1024),
+                "vms_mb": mem_info.vms / (1024 * 1024),
+                "percent": mem_percent,
+                "max_allowed_mb": self.max_memory_mb,
+                "history_size": len(self.memory_history),
+                "last_cleanup": self.last_cleanup,
             }
         except Exception as e:
             logger.error(f"Failed to get memory stats: {e}")
@@ -156,12 +162,12 @@ class MemoryManager:
     def get_memory_trend(self) -> dict:
         """Analyze memory usage trend."""
         if len(self.memory_history) < 2:
-            return {'trend': 'insufficient_data'}
+            return {"trend": "insufficient_data"}
 
         # Calculate trend over last 10 measurements
         recent = self.memory_history[-10:]
         if len(recent) < 2:
-            return {'trend': 'insufficient_data'}
+            return {"trend": "insufficient_data"}
 
         # Simple linear trend
         times, values = zip(*recent)
@@ -173,18 +179,18 @@ class MemoryManager:
             trend_per_minute = trend_per_second * 60
 
             if abs(trend_per_minute) < 1:  # Less than 1MB/min change
-                trend = 'stable'
+                trend = "stable"
             elif trend_per_minute > 0:
-                trend = 'increasing'
+                trend = "increasing"
             else:
-                trend = 'decreasing'
+                trend = "decreasing"
         else:
-            trend = 'unknown'
+            trend = "unknown"
 
         return {
-            'trend': trend,
-            'change_per_minute': trend_per_minute if 'trend_per_minute' in locals() else 0,
-            'data_points': len(recent)
+            "trend": trend,
+            "change_per_minute": trend_per_minute if "trend_per_minute" in locals() else 0,
+            "data_points": len(recent),
         }
 
 
@@ -209,10 +215,7 @@ class TempFileManager:
         """
         try:
             with tempfile.NamedTemporaryFile(
-                mode='w',
-                suffix=suffix,
-                prefix=self.prefix,
-                delete=False
+                mode="w", suffix=suffix, prefix=self.prefix, delete=False
             ) as f:
                 if content:
                     f.write(content)
@@ -238,7 +241,7 @@ class TempFileManager:
             sorted_files = sorted(
                 self.temp_files,
                 key=lambda x: os.path.getmtime(x) if os.path.exists(x) else 0,
-                reverse=True
+                reverse=True,
             )
 
             # Keep only the most recent files

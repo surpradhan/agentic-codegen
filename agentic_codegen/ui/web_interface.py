@@ -2,13 +2,16 @@
 Web interface for the Agentic Code Generator using Gradio.
 """
 
-import gradio as gr
 import json
-from typing import Tuple, List, Dict, Any
+import time
+from typing import Any, Dict, List, Tuple
+
+import gradio as gr
+
 from ..core.main import CodeGenerator
+from ..utils.collaborative_workspace import get_workspace_manager
 from ..utils.logger import get_logger
 from ..utils.run_history import get_run_history_manager
-from ..utils.collaborative_workspace import get_workspace_manager
 
 logger = get_logger(__name__)
 
@@ -44,16 +47,16 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
             font-size: 1.2em;
             margin-bottom: 2em;
         }
-        """
+        """,
     ) as interface:
-
-        gr.HTML("""
+        gr.HTML(
+            """
         <div class="title">🚀 Agentic Code Generator</div>
         <div class="subtitle">Convert Python to high-performance C++ using autonomous AI agents</div>
-        """)
+        """
+        )
 
         with gr.Tabs():
-
             # Main Conversion Tab
             with gr.TabItem("🔄 Code Conversion"):
                 with gr.Row():
@@ -62,32 +65,23 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                             label="Python Code",
                             placeholder="Enter your Python code here...",
                             lines=20,
-                            value=get_sample_code()
+                            value=get_sample_code(),
                         )
                         convert_btn = gr.Button(
-                            "🚀 Generate C++ with Agents",
-                            variant="primary",
-                            size="lg"
+                            "🚀 Generate C++ with Agents", variant="primary", size="lg"
                         )
 
                     with gr.Column(scale=1):
                         cpp_output = gr.Textbox(
-                            label="Generated C++ Code",
-                            lines=20,
-                            interactive=False
+                            label="Generated C++ Code", lines=20, interactive=False
                         )
                         verification_output = gr.Textbox(
-                            label="Verification Results",
-                            lines=5,
-                            interactive=False
+                            label="Verification Results", lines=5, interactive=False
                         )
 
                 # Progress tracking
                 progress_text = gr.Textbox(
-                    label="Agent Progress",
-                    lines=8,
-                    interactive=False,
-                    visible=False
+                    label="Agent Progress", lines=8, interactive=False, visible=False
                 )
 
             # Batch Processing Tab
@@ -97,27 +91,19 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                 with gr.Row():
                     with gr.Column():
                         input_dir = gr.Textbox(
-                            label="Input Directory",
-                            placeholder="/path/to/python/files"
+                            label="Input Directory", placeholder="/path/to/python/files"
                         )
                         output_dir = gr.Textbox(
-                            label="Output Directory",
-                            placeholder="/path/to/output/cpp/files"
+                            label="Output Directory", placeholder="/path/to/output/cpp/files"
                         )
-                        file_pattern = gr.Textbox(
-                            label="File Pattern",
-                            value="*.py"
-                        )
+                        file_pattern = gr.Textbox(label="File Pattern", value="*.py")
                         recursive = gr.Checkbox(
-                            label="Process subdirectories recursively",
-                            value=True
+                            label="Process subdirectories recursively", value=True
                         )
 
                     with gr.Column():
                         batch_results = gr.Textbox(
-                            label="Batch Processing Results",
-                            lines=15,
-                            interactive=False
+                            label="Batch Processing Results", lines=15, interactive=False
                         )
 
                 batch_btn = gr.Button("🔄 Process Directory", variant="secondary")
@@ -130,14 +116,12 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                     label="Python Code to Benchmark",
                     placeholder="Enter Python code for benchmarking...",
                     lines=15,
-                    value=get_sample_code()
+                    value=get_sample_code(),
                 )
 
                 benchmark_btn = gr.Button("📊 Run Benchmark", variant="secondary")
                 benchmark_results = gr.Textbox(
-                    label="Benchmark Results",
-                    lines=10,
-                    interactive=False
+                    label="Benchmark Results", lines=10, interactive=False
                 )
 
             # Settings Tab
@@ -149,39 +133,29 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         model_dropdown = gr.Dropdown(
                             choices=["openai/gpt-oss-120b", "claude-3-sonnet", "gpt-4-turbo"],
                             label="Primary Model",
-                            value="openai/gpt-oss-120b"
+                            value="openai/gpt-oss-120b",
                         )
                         max_iterations = gr.Slider(
                             minimum=1,
                             maximum=5,
                             value=3,
                             step=1,
-                            label="Maximum Refinement Iterations"
+                            label="Maximum Refinement Iterations",
                         )
                         optimization_level = gr.Slider(
-                            minimum=0,
-                            maximum=3,
-                            value=1,
-                            step=1,
-                            label="Optimization Level"
+                            minimum=0, maximum=3, value=1, step=1, label="Optimization Level"
                         )
 
                     with gr.Column():
                         compiler_flags = gr.Textbox(
                             label="Compiler Flags",
                             value="-std=c++17 -Ofast -mcpu=native -flto=thin -fvisibility=hidden -DNDEBUG",
-                            lines=3
+                            lines=3,
                         )
-                        enable_logging = gr.Checkbox(
-                            label="Enable detailed logging",
-                            value=False
-                        )
+                        enable_logging = gr.Checkbox(label="Enable detailed logging", value=False)
 
                 save_settings_btn = gr.Button("💾 Save Settings")
-                settings_status = gr.Textbox(
-                    label="Settings Status",
-                    interactive=False
-                )
+                settings_status = gr.Textbox(label="Settings Status", interactive=False)
 
             # Agentic Flow Visualization Tab
             with gr.TabItem("🔍 Agentic Flow"):
@@ -192,15 +166,12 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         flow_run_selector = gr.Dropdown(
                             choices=[],
                             label="Select Run",
-                            info="Choose a recent conversion run to visualize"
+                            info="Choose a recent conversion run to visualize",
                         )
                         refresh_flow_btn = gr.Button("🔄 Refresh Runs", variant="secondary")
 
                     with gr.Column():
-                        flow_summary = gr.JSON(
-                            label="Run Summary",
-                            value={}
-                        )
+                        flow_summary = gr.JSON(label="Run Summary", value={})
 
                 # Enhanced Agent flow visualization
                 with gr.Tabs():
@@ -208,38 +179,32 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         agent_flow_chart = gr.HTML(
                             label="Agent Workflow Visualization",
                             value=get_flow_visualization_html(),
-                            elem_classes="flow-chart"
+                            elem_classes="flow-chart",
                         )
 
                     with gr.TabItem("📈 Performance Timeline"):
                         timeline_chart = gr.HTML(
                             label="Agent Execution Timeline",
                             value=get_timeline_visualization_html(),
-                            elem_classes="timeline-chart"
+                            elem_classes="timeline-chart",
                         )
 
                     with gr.TabItem("🔄 Agent Communication"):
-                        communication_log = gr.JSON(
-                            label="Inter-Agent Communication Log",
-                            value={}
-                        )
+                        communication_log = gr.JSON(label="Inter-Agent Communication Log", value={})
 
                 # Detailed step breakdown
                 flow_steps = gr.Dataframe(
                     headers=["Step", "Agent", "Duration", "Status", "Details"],
                     label="Detailed Step Breakdown",
-                    value=[]
+                    value=[],
                 )
 
-                refresh_flow_btn.click(
-                    fn=update_run_selector,
-                    outputs=[flow_run_selector]
-                )
+                refresh_flow_btn.click(fn=update_run_selector, outputs=[flow_run_selector])
 
                 flow_run_selector.change(
                     fn=visualize_agent_flow,
                     inputs=[flow_run_selector],
-                    outputs=[flow_summary, agent_flow_chart, flow_steps]
+                    outputs=[flow_summary, agent_flow_chart, flow_steps],
                 )
 
             # Historical Runs Tab
@@ -251,58 +216,50 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         history_period = gr.Dropdown(
                             choices=["Last 7 days", "Last 30 days", "All time"],
                             label="Time Period",
-                            value="Last 7 days"
+                            value="Last 7 days",
                         )
                         history_filter = gr.Dropdown(
                             choices=["All runs", "Successful only", "Failed only"],
                             label="Filter",
-                            value="All runs"
+                            value="All runs",
                         )
                         refresh_history_btn = gr.Button("🔄 Refresh History", variant="secondary")
 
                     with gr.Column():
-                        history_stats = gr.JSON(
-                            label="Statistics Summary",
-                            value={}
-                        )
+                        history_stats = gr.JSON(label="Statistics Summary", value={})
 
                 # Historical runs table
                 history_table = gr.Dataframe(
                     headers=["Date/Time", "Input File", "Success", "Duration", "Language", "Error"],
                     label="Conversion History",
                     value=[],
-                    wrap=True
+                    wrap=True,
                 )
 
                 # Detailed run view
-                selected_run_details = gr.JSON(
-                    label="Selected Run Details",
-                    value={}
-                )
+                selected_run_details = gr.JSON(label="Selected Run Details", value={})
 
                 # Event handlers for history tab
                 refresh_history_btn.click(
                     fn=refresh_history,
                     inputs=[history_period, history_filter],
-                    outputs=[history_table, history_stats]
+                    outputs=[history_table, history_stats],
                 )
 
                 history_period.change(
                     fn=refresh_history,
                     inputs=[history_period, history_filter],
-                    outputs=[history_table, history_stats]
+                    outputs=[history_table, history_stats],
                 )
 
                 history_filter.change(
                     fn=refresh_history,
                     inputs=[history_period, history_filter],
-                    outputs=[history_table, history_stats]
+                    outputs=[history_table, history_stats],
                 )
 
                 history_table.select(
-                    fn=get_run_details,
-                    inputs=[history_table],
-                    outputs=[selected_run_details]
+                    fn=get_run_details, inputs=[history_table], outputs=[selected_run_details]
                 )
 
             # Collaborative Workspaces Tab
@@ -315,88 +272,81 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         with gr.Row():
                             with gr.Column():
                                 workspace_name = gr.Textbox(
-                                    label="Workspace Name",
-                                    placeholder="My Team Workspace"
+                                    label="Workspace Name", placeholder="My Team Workspace"
                                 )
                                 workspace_desc = gr.Textbox(
                                     label="Description",
-                                    placeholder="Workspace for team code generation projects"
+                                    placeholder="Workspace for team code generation projects",
                                 )
-                                create_workspace_btn = gr.Button("➕ Create Workspace", variant="primary")
+                                create_workspace_btn = gr.Button(
+                                    "➕ Create Workspace", variant="primary"
+                                )
 
                             with gr.Column():
                                 user_workspaces = gr.Dataframe(
                                     headers=["Workspace", "Role", "Members", "Codes", "Joined"],
                                     label="My Workspaces",
-                                    value=[]
+                                    value=[],
                                 )
                                 refresh_workspaces_btn = gr.Button("🔄 Refresh", variant="secondary")
 
-                        workspace_status = gr.Textbox(
-                            label="Status",
-                            interactive=False
-                        )
+                        workspace_status = gr.Textbox(label="Status", interactive=False)
 
                         create_workspace_btn.click(
                             fn=create_workspace,
                             inputs=[workspace_name, workspace_desc],
-                            outputs=[workspace_status]
+                            outputs=[workspace_status],
                         )
 
                         refresh_workspaces_btn.click(
-                            fn=refresh_user_workspaces,
-                            outputs=[user_workspaces]
+                            fn=refresh_user_workspaces, outputs=[user_workspaces]
                         )
 
                     # Code Sharing
                     with gr.TabItem("📤 Code Sharing"):
                         with gr.Row():
                             with gr.Column():
-                                share_workspace = gr.Dropdown(
-                                    choices=[],
-                                    label="Select Workspace"
-                                )
+                                share_workspace = gr.Dropdown(choices=[], label="Select Workspace")
                                 share_title = gr.Textbox(
-                                    label="Code Title",
-                                    placeholder="Fibonacci Implementation"
+                                    label="Code Title", placeholder="Fibonacci Implementation"
                                 )
                                 share_description = gr.Textbox(
-                                    label="Description",
-                                    placeholder="Optimized Fibonacci algorithm"
+                                    label="Description", placeholder="Optimized Fibonacci algorithm"
                                 )
                                 share_languages = gr.CheckboxGroup(
                                     choices=["cpp", "rust", "go", "julia", "swift"],
                                     label="Target Languages",
-                                    value=["cpp"]
+                                    value=["cpp"],
                                 )
                                 share_tags = gr.Textbox(
                                     label="Tags (comma-separated)",
-                                    placeholder="algorithm, math, performance"
+                                    placeholder="algorithm, math, performance",
                                 )
-                                share_public = gr.Checkbox(
-                                    label="Make Public",
-                                    value=False
-                                )
+                                share_public = gr.Checkbox(label="Make Public", value=False)
 
                             with gr.Column():
                                 share_code_input = gr.Textbox(
                                     label="Python Code to Share",
                                     placeholder="Enter your Python code here...",
                                     lines=15,
-                                    value=get_sample_code()
+                                    value=get_sample_code(),
                                 )
 
                         share_btn = gr.Button("📤 Share Code", variant="primary")
-                        share_status = gr.Textbox(
-                            label="Share Status",
-                            interactive=False
-                        )
+                        share_status = gr.Textbox(label="Share Status", interactive=False)
 
                         share_btn.click(
                             fn=share_code_in_workspace,
-                            inputs=[share_workspace, share_title, share_description,
-                                   share_code_input, share_languages, share_tags, share_public],
-                            outputs=[share_status]
+                            inputs=[
+                                share_workspace,
+                                share_title,
+                                share_description,
+                                share_code_input,
+                                share_languages,
+                                share_tags,
+                                share_public,
+                            ],
+                            outputs=[share_status],
                         )
 
                     # Code Review
@@ -405,40 +355,36 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
 
                         with gr.Row():
                             with gr.Column():
-                                review_workspace = gr.Dropdown(
-                                    choices=[],
-                                    label="Select Workspace"
-                                )
-                                review_code = gr.Dropdown(
-                                    choices=[],
-                                    label="Select Code to Review"
-                                )
+                                review_workspace = gr.Dropdown(choices=[], label="Select Workspace")
+                                review_code = gr.Dropdown(choices=[], label="Select Code to Review")
                                 review_description = gr.Textbox(
                                     label="Review Description",
-                                    placeholder="Please review this performance-critical implementation"
+                                    placeholder="Please review this performance-critical implementation",
                                 )
                                 review_reviewers = gr.Textbox(
                                     label="Reviewer IDs (comma-separated)",
-                                    placeholder="user1,user2,user3"
+                                    placeholder="user1,user2,user3",
                                 )
 
                             with gr.Column():
                                 pending_reviews = gr.Dataframe(
                                     headers=["Code", "Requester", "Status", "Requested"],
                                     label="Pending Reviews",
-                                    value=[]
+                                    value=[],
                                 )
 
                         request_review_btn = gr.Button("📝 Request Review", variant="secondary")
-                        review_status = gr.Textbox(
-                            label="Review Status",
-                            interactive=False
-                        )
+                        review_status = gr.Textbox(label="Review Status", interactive=False)
 
                         request_review_btn.click(
                             fn=request_code_review,
-                            inputs=[review_workspace, review_code, review_description, review_reviewers],
-                            outputs=[review_status]
+                            inputs=[
+                                review_workspace,
+                                review_code,
+                                review_description,
+                                review_reviewers,
+                            ],
+                            outputs=[review_status],
                         )
 
                     # Team Analytics
@@ -448,27 +394,24 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         with gr.Row():
                             with gr.Column():
                                 analytics_workspace = gr.Dropdown(
-                                    choices=[],
-                                    label="Select Workspace"
+                                    choices=[], label="Select Workspace"
                                 )
-                                refresh_analytics_btn = gr.Button("📊 Generate Report", variant="secondary")
+                                refresh_analytics_btn = gr.Button(
+                                    "📊 Generate Report", variant="secondary"
+                                )
 
                             with gr.Column():
-                                workspace_stats = gr.JSON(
-                                    label="Workspace Statistics",
-                                    value={}
-                                )
+                                workspace_stats = gr.JSON(label="Workspace Statistics", value={})
 
                         # Analytics visualizations
                         team_chart = gr.HTML(
-                            label="Team Performance Chart",
-                            value=get_team_analytics_html()
+                            label="Team Performance Chart", value=get_team_analytics_html()
                         )
 
                         refresh_analytics_btn.click(
                             fn=generate_workspace_analytics,
                             inputs=[analytics_workspace],
-                            outputs=[workspace_stats, team_chart]
+                            outputs=[workspace_stats, team_chart],
                         )
 
         # Event handlers
@@ -476,28 +419,34 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
             fn=convert_code,
             inputs=[python_input],
             outputs=[cpp_output, verification_output, progress_text],
-            api_name="convert"
+            api_name="convert",
         )
 
         batch_btn.click(
             fn=batch_convert,
             inputs=[input_dir, output_dir, file_pattern, recursive],
             outputs=[batch_results],
-            api_name="batch_convert"
+            api_name="batch_convert",
         )
 
         benchmark_btn.click(
             fn=run_benchmark,
             inputs=[benchmark_input],
             outputs=[benchmark_results],
-            api_name="benchmark"
+            api_name="benchmark",
         )
 
         save_settings_btn.click(
             fn=save_settings,
-            inputs=[model_dropdown, max_iterations, optimization_level, compiler_flags, enable_logging],
+            inputs=[
+                model_dropdown,
+                max_iterations,
+                optimization_level,
+                compiler_flags,
+                enable_logging,
+            ],
             outputs=[settings_status],
-            api_name="save_settings"
+            api_name="save_settings",
         )
 
     return interface
@@ -519,13 +468,13 @@ def convert_code(python_code: str) -> Tuple[str, str, str]:
         # Generate code
         cpp_code, metadata = generator.convert(python_code)
 
-        verification = metadata.get('verification_result', 'Unknown')
-        python_output = metadata.get('python_output', '')
+        verification = metadata.get("verification_result", "Unknown")
+        python_output = metadata.get("python_output", "")
 
         # Create progress summary
-        lines_count = len(python_code.split('\n'))
-        verification_status = '✅ Passed' if metadata.get('success') else '❌ Failed'
-        output_match = metadata.get('success', False)
+        lines_count = len(python_code.split("\n"))
+        verification_status = "✅ Passed" if metadata.get("success") else "❌ Failed"
+        output_match = metadata.get("success", False)
 
         progress = f"""🚀 Conversion completed successfully!
 
@@ -554,13 +503,10 @@ def batch_convert(input_dir: str, output_dir: str, pattern: str, recursive: bool
             return "❌ Please specify both input and output directories"
 
         results = generator.convert_directory(
-            input_dir=input_dir,
-            output_dir=output_dir,
-            pattern=pattern,
-            recursive=recursive
+            input_dir=input_dir, output_dir=output_dir, pattern=pattern, recursive=recursive
         )
 
-        success_count = sum(1 for r in results if r.get('success', False))
+        success_count = sum(1 for r in results if r.get("success", False))
         total_count = len(results)
 
         summary = f"""📁 Batch conversion completed!
@@ -574,8 +520,8 @@ def batch_convert(input_dir: str, output_dir: str, pattern: str, recursive: bool
 """
 
         for result in results:
-            status = "✅" if result.get('success') else "❌"
-            file_name = result.get('input_path', 'unknown').split('/')[-1]
+            status = "✅" if result.get("success") else "❌"
+            file_name = result.get("input_path", "unknown").split("/")[-1]
             summary += f"{status} {file_name}\\n"
 
         return summary
@@ -590,7 +536,7 @@ def run_benchmark(python_code: str) -> str:
         results = generator.benchmark(python_code)
 
         # Check for errors in results
-        if 'error' in results:
+        if "error" in results:
             return f"""❌ Benchmark failed: {results['error']}
 
 🔍 Troubleshooting:
@@ -606,18 +552,18 @@ def run_benchmark(python_code: str) -> str:
 """
 
         # Handle different result formats
-        python_time = results.get('python_time', results.get('python_time_avg', 'N/A'))
-        cpp_time = results.get('cpp_time', results.get('cpp_time_avg', 'N/A'))
-        speedup = results.get('speedup', 'N/A')
+        python_time = results.get("python_time", results.get("python_time_avg", "N/A"))
+        cpp_time = results.get("cpp_time", results.get("cpp_time_avg", "N/A"))
+        speedup = results.get("speedup", "N/A")
 
-        if python_time != 'N/A' and isinstance(python_time, (int, float)):
+        if python_time != "N/A" and isinstance(python_time, (int, float)):
             benchmark_report += f"• Python execution time: {python_time:.4f}s\\n"
         else:
             benchmark_report += f"• Python execution time: {python_time}\\n"
 
-        if cpp_time != 'N/A' and cpp_time != float('inf') and isinstance(cpp_time, (int, float)):
+        if cpp_time != "N/A" and cpp_time != float("inf") and isinstance(cpp_time, (int, float)):
             benchmark_report += f"• C++ execution time: {cpp_time:.4f}s\\n"
-            if speedup != 'N/A' and isinstance(speedup, (int, float)):
+            if speedup != "N/A" and isinstance(speedup, (int, float)):
                 benchmark_report += f"• Performance speedup: {speedup:.1f}x\\n"
         else:
             benchmark_report += f"• C++ execution time: Failed\\n"
@@ -625,18 +571,18 @@ def run_benchmark(python_code: str) -> str:
 
         benchmark_report += """\\n📈 Detailed Results:\\n"""
 
-        if 'python_times' in results and results['python_times']:
+        if "python_times" in results and results["python_times"]:
             benchmark_report += "\\nPython times:"
-            for i, time_val in enumerate(results['python_times'][:5]):  # Show first 5
+            for i, time_val in enumerate(results["python_times"][:5]):  # Show first 5
                 if isinstance(time_val, (int, float)):
                     benchmark_report += f"  • Run {i+1}: {time_val:.4f}s"
                 else:
                     benchmark_report += f"  • Run {i+1}: {time_val}"
 
-        if 'cpp_times' in results and results['cpp_times']:
+        if "cpp_times" in results and results["cpp_times"]:
             benchmark_report += "\\nC++ times:"
-            for i, time_val in enumerate(results['cpp_times'][:5]):  # Show first 5
-                if time_val == float('inf'):
+            for i, time_val in enumerate(results["cpp_times"][:5]):  # Show first 5
+                if time_val == float("inf"):
                     benchmark_report += f"  • Run {i+1}: Failed"
                 elif isinstance(time_val, (int, float)):
                     benchmark_report += f"  • Run {i+1}: {time_val:.4f}s"
@@ -644,9 +590,9 @@ def run_benchmark(python_code: str) -> str:
                     benchmark_report += f"  • Run {i+1}: {time_val}"
 
         # Add analysis if available
-        if 'analysis' in results and results['analysis']:
-            analysis = results['analysis']
-            if 'performance_level' in analysis:
+        if "analysis" in results and results["analysis"]:
+            analysis = results["analysis"]
+            if "performance_level" in analysis:
                 benchmark_report += f"\\n🏆 Performance Level: {analysis['performance_level']}"
 
         return benchmark_report
@@ -714,7 +660,9 @@ def update_run_selector() -> List[str]:
         options = []
         for run in runs:
             success_icon = "✅" if run.success else "❌"
-            filename = run.input_file.split('/')[-1] if run.input_file != "inline_code" else "Inline Code"
+            filename = (
+                run.input_file.split("/")[-1] if run.input_file != "inline_code" else "Inline Code"
+            )
             time_str = run.datetime.strftime("%m/%d %H:%M")
             option = f"{success_icon} {time_str} - {filename} ({run.target_language})"
             options.append(option)
@@ -741,9 +689,9 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
         """
 
     # Create an enhanced interactive flowchart with CSS animations
-    agent_steps = run_data.get('agent_steps', [])
-    total_duration = run_data.get('total_duration', 0)
-    success = run_data.get('success', False)
+    agent_steps = run_data.get("agent_steps", [])
+    total_duration = run_data.get("total_duration", 0)
+    success = run_data.get("success", False)
 
     html = f"""
     <div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
@@ -764,26 +712,41 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
 
     # Enhanced workflow steps with animations and progress bars
     agents = [
-        {"name": "AnalyzerAgent", "icon": "📊", "color": "#3498db", "desc": "Code Analysis & Complexity"},
-        {"name": "TranslatorAgent", "icon": "📝", "color": "#e67e22", "desc": "Python to C++ Translation"},
-        {"name": "OptimizerAgent", "icon": "⚡", "color": "#9b59b6", "desc": "Performance Optimization"},
+        {
+            "name": "AnalyzerAgent",
+            "icon": "📊",
+            "color": "#3498db",
+            "desc": "Code Analysis & Complexity",
+        },
+        {
+            "name": "TranslatorAgent",
+            "icon": "📝",
+            "color": "#e67e22",
+            "desc": "Python to C++ Translation",
+        },
+        {
+            "name": "OptimizerAgent",
+            "icon": "⚡",
+            "color": "#9b59b6",
+            "desc": "Performance Optimization",
+        },
         {"name": "VerifierAgent", "icon": "🔍", "color": "#1abc9c", "desc": "Output Verification"},
-        {"name": "RefinerAgent", "icon": "🔧", "color": "#f39c12", "desc": "Iterative Refinement"}
+        {"name": "RefinerAgent", "icon": "🔧", "color": "#f39c12", "desc": "Iterative Refinement"},
     ]
 
     for i, agent in enumerate(agents):
         # Find corresponding step data
         step_data = None
         for step in agent_steps:
-            if step['agent_name'] == agent['name']:
+            if step["agent_name"] == agent["name"]:
                 step_data = step
                 break
 
-        status = "completed" if step_data and step_data.get('success', False) else "pending"
-        if step_data and not step_data.get('success', True):
+        status = "completed" if step_data and step_data.get("success", False) else "pending"
+        if step_data and not step_data.get("success", True):
             status = "failed"
 
-        duration = step_data.get('duration', 0) if step_data else 0
+        duration = step_data.get("duration", 0) if step_data else 0
         progress = min(100, (i + 1) * 20)  # Simulated progress
 
         html += f"""
@@ -848,8 +811,8 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
         </div>
         """
 
-    agent_steps = run_data.get('agent_steps', [])
-    total_duration = run_data.get('total_duration', 0)
+    agent_steps = run_data.get("agent_steps", [])
+    total_duration = run_data.get("total_duration", 0)
 
     html = f"""
     <div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
@@ -865,11 +828,11 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
     """
 
     current_time = 0
-    max_duration = max((step.get('duration', 0) for step in agent_steps), default=1)
+    max_duration = max((step.get("duration", 0) for step in agent_steps), default=1)
 
     for i, step in enumerate(agent_steps):
         start_time = current_time
-        duration = step.get('duration', 0)
+        duration = step.get("duration", 0)
         end_time = start_time + duration
 
         # Calculate position and width
@@ -877,8 +840,8 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
         left_pos = 20 + (start_time / total_duration * 300) if total_duration > 0 else 20
         width = max(30, duration / total_duration * 300) if total_duration > 0 else 30
 
-        color = "#27ae60" if step.get('success', True) else "#e74c3c"
-        agent_name = step.get('agent_name', 'Unknown').replace('Agent', '')
+        color = "#27ae60" if step.get("success", True) else "#e74c3c"
+        agent_name = step.get("agent_name", "Unknown").replace("Agent", "")
 
         html += f"""
         <div style="position: absolute; top: {top_pos}px; left: {left_pos}px; width: {width}px; height: 25px;
@@ -904,10 +867,10 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
     """
 
     for step in agent_steps:
-        agent_name = step.get('agent_name', 'Unknown')
-        duration = step.get('duration', 0)
+        agent_name = step.get("agent_name", "Unknown")
+        duration = step.get("duration", 0)
         percentage = (duration / total_duration * 100) if total_duration > 0 else 0
-        status = "✅" if step.get('success', True) else "❌"
+        status = "✅" if step.get("success", True) else "❌"
 
         html += f"""
         <div style="text-align: center; padding: 10px; background: #f8f9fa; border-radius: 5px;">
@@ -942,7 +905,9 @@ def visualize_agent_flow(selected_run: str) -> Tuple[Dict, str, List]:
         selected_run_data = None
         for run in runs:
             success_icon = "✅" if run.success else "❌"
-            filename = run.input_file.split('/')[-1] if run.input_file != "inline_code" else "Inline Code"
+            filename = (
+                run.input_file.split("/")[-1] if run.input_file != "inline_code" else "Inline Code"
+            )
             time_str = run.datetime.strftime("%m/%d %H:%M")
 
             option_text = f"{success_icon} {time_str} - {filename} ({run.target_language})"
@@ -963,7 +928,7 @@ def visualize_agent_flow(selected_run: str) -> Tuple[Dict, str, List]:
             "success": selected_run_data.success,
             "total_duration": ".2f",
             "agent_steps": len(selected_run_data.agent_steps),
-            "error_summary": selected_run_data.error_summary
+            "error_summary": selected_run_data.error_summary,
         }
 
         # Create flow visualization
@@ -972,13 +937,15 @@ def visualize_agent_flow(selected_run: str) -> Tuple[Dict, str, List]:
         # Create detailed step breakdown
         steps_data = []
         for step in selected_run_data.agent_steps:
-            steps_data.append([
-                step.step_type,
-                step.agent_name,
-                ".2f" if step.duration > 0 else "0.00",
-                "✅ Success" if step.success else "❌ Failed",
-                step.details.get('code_length', 'N/A') if step.details else 'N/A'
-            ])
+            steps_data.append(
+                [
+                    step.step_type,
+                    step.agent_name,
+                    ".2f" if step.duration > 0 else "0.00",
+                    "✅ Success" if step.success else "❌ Failed",
+                    step.details.get("code_length", "N/A") if step.details else "N/A",
+                ]
+            )
 
         return summary, flow_html, steps_data
 
@@ -996,7 +963,7 @@ def refresh_history(period: str, filter_type: str) -> Tuple[List, Dict]:
         period_map = {
             "Last 7 days": 7,
             "Last 30 days": 30,
-            "All time": 365 * 10  # Effectively all time
+            "All time": 365 * 10,  # Effectively all time
         }
         days = period_map.get(period, 7)
 
@@ -1017,14 +984,18 @@ def refresh_history(period: str, filter_type: str) -> Tuple[List, Dict]:
             if days < 365 and run.timestamp < (time.time() - days * 24 * 60 * 60):
                 continue
 
-            table_data.append([
-                run.datetime.strftime("%Y-%m-%d %H:%M:%S"),
-                run.input_file.split('/')[-1] if run.input_file != "inline_code" else "Inline Code",
-                "✅ Success" if run.success else "❌ Failed",
-                ".2f",
-                run.target_language.upper(),
-                run.error_summary or ""
-            ])
+            table_data.append(
+                [
+                    run.datetime.strftime("%Y-%m-%d %H:%M:%S"),
+                    run.input_file.split("/")[-1]
+                    if run.input_file != "inline_code"
+                    else "Inline Code",
+                    "✅ Success" if run.success else "❌ Failed",
+                    ".2f",
+                    run.target_language.upper(),
+                    run.error_summary or "",
+                ]
+            )
 
         return table_data, stats
 
@@ -1050,7 +1021,9 @@ def get_run_details(selected_rows: List) -> Dict:
         # Find matching run
         for run in runs:
             run_timestamp = run.datetime.strftime("%Y-%m-%d %H:%M:%S")
-            run_filename = run.input_file.split('/')[-1] if run.input_file != "inline_code" else "Inline Code"
+            run_filename = (
+                run.input_file.split("/")[-1] if run.input_file != "inline_code" else "Inline Code"
+            )
 
             if run_timestamp == timestamp_str and run_filename == filename:
                 return run.to_dict()
@@ -1101,13 +1074,15 @@ def refresh_user_workspaces() -> List[List]:
         # Format for DataFrame
         table_data = []
         for ws in workspaces:
-            table_data.append([
-                ws['name'],
-                ws['role'].title(),
-                ws['member_count'],
-                ws['code_count'],
-                time.strftime("%Y-%m-%d", time.localtime(ws['joined_at']))
-            ])
+            table_data.append(
+                [
+                    ws["name"],
+                    ws["role"].title(),
+                    ws["member_count"],
+                    ws["code_count"],
+                    time.strftime("%Y-%m-%d", time.localtime(ws["joined_at"])),
+                ]
+            )
 
         return table_data
 
@@ -1116,9 +1091,15 @@ def refresh_user_workspaces() -> List[List]:
         return []
 
 
-def share_code_in_workspace(workspace_id: str, title: str, description: str,
-                          python_code: str, target_languages: List[str],
-                          tags: str, is_public: bool) -> str:
+def share_code_in_workspace(
+    workspace_id: str,
+    title: str,
+    description: str,
+    python_code: str,
+    target_languages: List[str],
+    tags: str,
+    is_public: bool,
+) -> str:
     """Share code in a collaborative workspace."""
     try:
         if not workspace_id or not title or not python_code:
@@ -1128,7 +1109,7 @@ def share_code_in_workspace(workspace_id: str, title: str, description: str,
         user_id = "demo_user"  # Mock user ID
 
         # Parse tags
-        tag_list = [tag.strip() for tag in tags.split(',') if tag.strip()]
+        tag_list = [tag.strip() for tag in tags.split(",") if tag.strip()]
 
         code_id = workspace_manager.share_code(
             workspace_id=workspace_id,
@@ -1138,7 +1119,7 @@ def share_code_in_workspace(workspace_id: str, title: str, description: str,
             python_code=python_code,
             target_languages=target_languages,
             tags=tag_list,
-            is_public=is_public
+            is_public=is_public,
         )
 
         if code_id:
@@ -1172,7 +1153,7 @@ def request_code_review(workspace_id: str, code_id: str, description: str, revie
         user_id = "demo_user"  # Mock user ID
 
         # Parse reviewers
-        reviewer_list = [r.strip() for r in reviewers.split(',') if r.strip()]
+        reviewer_list = [r.strip() for r in reviewers.split(",") if r.strip()]
 
         if not reviewer_list:
             return "❌ Please specify at least one reviewer"
@@ -1182,7 +1163,7 @@ def request_code_review(workspace_id: str, code_id: str, description: str, revie
             code_id=code_id,
             requester_id=user_id,
             reviewer_ids=reviewer_list,
-            description=description
+            description=description,
         )
 
         if review_id:
@@ -1252,8 +1233,8 @@ def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
         """
 
         # Add language usage bars
-        for lang, count in stats.get('language_usage', {}).items():
-            percentage = (count / max(stats['total_codes'], 1)) * 100
+        for lang, count in stats.get("language_usage", {}).items():
+            percentage = (count / max(stats["total_codes"], 1)) * 100
             html += f"""
             <div style="flex: 1; min-width: 120px;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
@@ -1277,13 +1258,15 @@ def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
 
         # Add insights
         insights = []
-        if stats['total_members'] > 1:
+        if stats["total_members"] > 1:
             insights.append(f"Active collaboration with {stats['active_members']} members")
-        if stats['total_codes'] > 0:
-            insights.append(f"Average {stats['total_codes']/max(stats['total_members'],1):.1f} codes per member")
-        if stats['review_completion_rate'] > 0.8:
+        if stats["total_codes"] > 0:
+            insights.append(
+                f"Average {stats['total_codes']/max(stats['total_members'],1):.1f} codes per member"
+            )
+        if stats["review_completion_rate"] > 0.8:
             insights.append("High code review completion rate indicates quality focus")
-        if stats['days_old'] > 30:
+        if stats["days_old"] > 30:
             insights.append(f"Mature workspace ({stats['days_old']:.0f} days old)")
 
         if not insights:
@@ -1324,7 +1307,9 @@ def get_team_analytics_html() -> str:
     """
 
 
-def launch_web_interface(generator_instance: CodeGenerator, share: bool = False, port: int = None) -> None:
+def launch_web_interface(
+    generator_instance: CodeGenerator, share: bool = False, port: int = None
+) -> None:
     """
     Launch the web interface.
 
@@ -1341,7 +1326,8 @@ def launch_web_interface(generator_instance: CodeGenerator, share: bool = False,
     # Determine port to use
     if port is None:
         import os
-        port = int(os.getenv('GRADIO_SERVER_PORT', '7860'))
+
+        port = int(os.getenv("GRADIO_SERVER_PORT", "7860"))
 
     # Try multiple ports if the default is occupied
     ports_to_try = [port, port + 1, port + 2, port + 3, port + 4]
@@ -1350,10 +1336,7 @@ def launch_web_interface(generator_instance: CodeGenerator, share: bool = False,
         try:
             logger.info(f"Launching web interface on port {try_port}...")
             interface.launch(
-                server_name="0.0.0.0",
-                server_port=try_port,
-                share=share,
-                show_error=True
+                server_name="0.0.0.0", server_port=try_port, share=share, show_error=True
             )
             return
         except Exception as e:

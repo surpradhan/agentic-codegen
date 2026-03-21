@@ -5,11 +5,12 @@ Provides shared workspaces, code sharing, review workflows, and team analytics.
 """
 
 import json
-import uuid
 import time
+import uuid
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional
+
 from ..utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -18,6 +19,7 @@ logger = setup_logger(__name__)
 @dataclass
 class TeamMember:
     """Represents a team member in the workspace."""
+
     user_id: str
     username: str
     role: str  # 'admin', 'developer', 'reviewer'
@@ -29,6 +31,7 @@ class TeamMember:
 @dataclass
 class SharedCode:
     """Represents a shared code snippet or project."""
+
     code_id: str
     title: str
     description: str
@@ -47,6 +50,7 @@ class SharedCode:
 @dataclass
 class CodeReview:
     """Represents a code review session."""
+
     review_id: str
     code_id: str
     reviewer_id: str
@@ -59,6 +63,7 @@ class CodeReview:
 @dataclass
 class Workspace:
     """Represents a collaborative workspace."""
+
     workspace_id: str
     name: str
     description: str
@@ -86,30 +91,32 @@ class CollaborativeWorkspaceManager:
         self.current_workspace: Optional[Workspace] = None
 
         self._load_workspaces()
-        logger.info(f"Collaborative workspace manager initialized with {len(self.workspaces)} workspaces")
+        logger.info(
+            f"Collaborative workspace manager initialized with {len(self.workspaces)} workspaces"
+        )
 
     def _load_workspaces(self):
         """Load workspaces from disk."""
         for workspace_file in self.workspace_dir.glob("*.json"):
             try:
-                with open(workspace_file, 'r') as f:
+                with open(workspace_file, "r") as f:
                     data = json.load(f)
 
                 # Reconstruct workspace objects
-                members = [TeamMember(**member) for member in data['members']]
-                shared_codes = [SharedCode(**code) for code in data['shared_codes']]
-                reviews = [CodeReview(**review) for review in data['reviews']]
+                members = [TeamMember(**member) for member in data["members"]]
+                shared_codes = [SharedCode(**code) for code in data["shared_codes"]]
+                reviews = [CodeReview(**review) for review in data["reviews"]]
 
                 workspace = Workspace(
-                    workspace_id=data['workspace_id'],
-                    name=data['name'],
-                    description=data['description'],
-                    created_by=data['created_by'],
-                    created_at=data['created_at'],
+                    workspace_id=data["workspace_id"],
+                    name=data["name"],
+                    description=data["description"],
+                    created_by=data["created_by"],
+                    created_at=data["created_at"],
                     members=members,
                     shared_codes=shared_codes,
                     reviews=reviews,
-                    settings=data['settings']
+                    settings=data["settings"],
                 )
 
                 self.workspaces[workspace.workspace_id] = workspace
@@ -122,7 +129,7 @@ class CollaborativeWorkspaceManager:
         try:
             workspace_file = self.workspace_dir / f"{workspace.workspace_id}.json"
 
-            with open(workspace_file, 'w') as f:
+            with open(workspace_file, "w") as f:
                 json.dump(asdict(workspace), f, indent=2)
 
         except Exception as e:
@@ -146,10 +153,10 @@ class CollaborativeWorkspaceManager:
         admin = TeamMember(
             user_id=created_by,
             username=created_by,  # TODO: Get actual username
-            role='admin',
+            role="admin",
             joined_at=time.time(),
             last_active=time.time(),
-            permissions=['create', 'read', 'update', 'delete', 'invite', 'manage']
+            permissions=["create", "read", "update", "delete", "invite", "manage"],
         )
 
         workspace = Workspace(
@@ -162,15 +169,15 @@ class CollaborativeWorkspaceManager:
             shared_codes=[],
             reviews=[],
             settings={
-                'allow_public_sharing': True,
-                'require_reviews': False,
-                'auto_save': True,
-                'notification_settings': {
-                    'email_notifications': True,
-                    'review_requests': True,
-                    'workspace_updates': True
-                }
-            }
+                "allow_public_sharing": True,
+                "require_reviews": False,
+                "auto_save": True,
+                "notification_settings": {
+                    "email_notifications": True,
+                    "review_requests": True,
+                    "workspace_updates": True,
+                },
+            },
         )
 
         self.workspaces[workspace_id] = workspace
@@ -179,7 +186,9 @@ class CollaborativeWorkspaceManager:
         logger.info(f"Created workspace '{name}' ({workspace_id}) by {created_by}")
         return workspace_id
 
-    def join_workspace(self, workspace_id: str, user_id: str, username: str, role: str = 'developer') -> bool:
+    def join_workspace(
+        self, workspace_id: str, user_id: str, username: str, role: str = "developer"
+    ) -> bool:
         """
         Add a user to a workspace.
 
@@ -204,10 +213,10 @@ class CollaborativeWorkspaceManager:
 
         # Determine permissions based on role
         permissions = {
-            'admin': ['create', 'read', 'update', 'delete', 'invite', 'manage'],
-            'developer': ['create', 'read', 'update', 'share'],
-            'reviewer': ['read', 'review', 'comment']
-        }.get(role, ['read'])
+            "admin": ["create", "read", "update", "delete", "invite", "manage"],
+            "developer": ["create", "read", "update", "share"],
+            "reviewer": ["read", "review", "comment"],
+        }.get(role, ["read"])
 
         new_member = TeamMember(
             user_id=user_id,
@@ -215,7 +224,7 @@ class CollaborativeWorkspaceManager:
             role=role,
             joined_at=time.time(),
             last_active=time.time(),
-            permissions=permissions
+            permissions=permissions,
         )
 
         workspace.members.append(new_member)
@@ -224,9 +233,17 @@ class CollaborativeWorkspaceManager:
         logger.info(f"User {username} joined workspace '{workspace.name}' as {role}")
         return True
 
-    def share_code(self, workspace_id: str, user_id: str, title: str, description: str,
-                  python_code: str, target_languages: List[str], tags: List[str] = None,
-                  is_public: bool = False) -> Optional[str]:
+    def share_code(
+        self,
+        workspace_id: str,
+        user_id: str,
+        title: str,
+        description: str,
+        python_code: str,
+        target_languages: List[str],
+        tags: List[str] = None,
+        is_public: bool = False,
+    ) -> Optional[str]:
         """
         Share code in a workspace.
 
@@ -255,7 +272,7 @@ class CollaborativeWorkspaceManager:
                 user_permissions = member.permissions
                 break
 
-        if 'create' not in user_permissions and 'share' not in user_permissions:
+        if "create" not in user_permissions and "share" not in user_permissions:
             return None
 
         code_id = str(uuid.uuid4())
@@ -273,12 +290,14 @@ class CollaborativeWorkspaceManager:
             is_public=is_public,
             collaborators=[user_id],
             reviews=[],
-            versions=[{
-                'version': 1,
-                'timestamp': time.time(),
-                'code': python_code,
-                'changes': 'Initial version'
-            }]
+            versions=[
+                {
+                    "version": 1,
+                    "timestamp": time.time(),
+                    "code": python_code,
+                    "changes": "Initial version",
+                }
+            ],
         )
 
         workspace.shared_codes.append(shared_code)
@@ -287,8 +306,14 @@ class CollaborativeWorkspaceManager:
         logger.info(f"Code '{title}' shared in workspace '{workspace.name}' by {user_id}")
         return code_id
 
-    def request_review(self, workspace_id: str, code_id: str, requester_id: str,
-                      reviewer_ids: List[str], description: str = "") -> Optional[str]:
+    def request_review(
+        self,
+        workspace_id: str,
+        code_id: str,
+        requester_id: str,
+        reviewer_ids: List[str],
+        description: str = "",
+    ) -> Optional[str]:
         """
         Request code review.
 
@@ -324,15 +349,17 @@ class CollaborativeWorkspaceManager:
                 review_id=f"{review_id}_{reviewer_id}",
                 code_id=code_id,
                 reviewer_id=reviewer_id,
-                status='pending',
-                comments=[{
-                    'user_id': requester_id,
-                    'comment': description,
-                    'timestamp': time.time(),
-                    'type': 'request'
-                }],
+                status="pending",
+                comments=[
+                    {
+                        "user_id": requester_id,
+                        "comment": description,
+                        "timestamp": time.time(),
+                        "type": "request",
+                    }
+                ],
                 created_at=time.time(),
-                completed_at=None
+                completed_at=None,
             )
 
             workspace.reviews.append(review)
@@ -342,8 +369,9 @@ class CollaborativeWorkspaceManager:
         logger.info(f"Review requested for code '{code.title}' by {requester_id}")
         return review_id
 
-    def submit_review(self, workspace_id: str, review_id: str, reviewer_id: str,
-                     status: str, comments: List[str]) -> bool:
+    def submit_review(
+        self, workspace_id: str, review_id: str, reviewer_id: str, status: str, comments: List[str]
+    ) -> bool:
         """
         Submit a code review.
 
@@ -377,12 +405,14 @@ class CollaborativeWorkspaceManager:
 
         # Add comments
         for comment in comments:
-            review.comments.append({
-                'user_id': reviewer_id,
-                'comment': comment,
-                'timestamp': time.time(),
-                'type': 'review'
-            })
+            review.comments.append(
+                {
+                    "user_id": reviewer_id,
+                    "comment": comment,
+                    "timestamp": time.time(),
+                    "type": "review",
+                }
+            )
 
         self._save_workspace(workspace)
 
@@ -407,11 +437,12 @@ class CollaborativeWorkspaceManager:
         # Calculate statistics
         total_codes = len(workspace.shared_codes)
         total_reviews = len(workspace.reviews)
-        active_members = len([m for m in workspace.members
-                             if time.time() - m.last_active < 7 * 24 * 60 * 60])  # Active in last 7 days
+        active_members = len(
+            [m for m in workspace.members if time.time() - m.last_active < 7 * 24 * 60 * 60]
+        )  # Active in last 7 days
 
-        approved_reviews = len([r for r in workspace.reviews if r.status == 'approved'])
-        pending_reviews = len([r for r in workspace.reviews if r.status == 'pending'])
+        approved_reviews = len([r for r in workspace.reviews if r.status == "approved"])
+        pending_reviews = len([r for r in workspace.reviews if r.status == "pending"])
 
         # Language usage
         language_usage = {}
@@ -420,17 +451,17 @@ class CollaborativeWorkspaceManager:
                 language_usage[lang] = language_usage.get(lang, 0) + 1
 
         return {
-            'workspace_name': workspace.name,
-            'total_members': len(workspace.members),
-            'active_members': active_members,
-            'total_codes': total_codes,
-            'total_reviews': total_reviews,
-            'approved_reviews': approved_reviews,
-            'pending_reviews': pending_reviews,
-            'review_completion_rate': approved_reviews / max(total_reviews, 1),
-            'language_usage': language_usage,
-            'created_at': workspace.created_at,
-            'days_old': (time.time() - workspace.created_at) / (24 * 60 * 60)
+            "workspace_name": workspace.name,
+            "total_members": len(workspace.members),
+            "active_members": active_members,
+            "total_codes": total_codes,
+            "total_reviews": total_reviews,
+            "approved_reviews": approved_reviews,
+            "pending_reviews": pending_reviews,
+            "review_completion_rate": approved_reviews / max(total_reviews, 1),
+            "language_usage": language_usage,
+            "created_at": workspace.created_at,
+            "days_old": (time.time() - workspace.created_at) / (24 * 60 * 60),
         }
 
     def get_user_workspaces(self, user_id: str) -> List[Dict[str, Any]]:
@@ -449,21 +480,24 @@ class CollaborativeWorkspaceManager:
             # Check if user is a member
             for member in workspace.members:
                 if member.user_id == user_id:
-                    user_workspaces.append({
-                        'workspace_id': workspace.workspace_id,
-                        'name': workspace.name,
-                        'description': workspace.description,
-                        'role': member.role,
-                        'joined_at': member.joined_at,
-                        'member_count': len(workspace.members),
-                        'code_count': len(workspace.shared_codes)
-                    })
+                    user_workspaces.append(
+                        {
+                            "workspace_id": workspace.workspace_id,
+                            "name": workspace.name,
+                            "description": workspace.description,
+                            "role": member.role,
+                            "joined_at": member.joined_at,
+                            "member_count": len(workspace.members),
+                            "code_count": len(workspace.shared_codes),
+                        }
+                    )
                     break
 
         return user_workspaces
 
-    def search_shared_code(self, workspace_id: str, query: str,
-                          tags: List[str] = None, languages: List[str] = None) -> List[SharedCode]:
+    def search_shared_code(
+        self, workspace_id: str, query: str, tags: List[str] = None, languages: List[str] = None
+    ) -> List[SharedCode]:
         """
         Search shared code in a workspace.
 
@@ -487,9 +521,9 @@ class CollaborativeWorkspaceManager:
         for code in workspace.shared_codes:
             # Text search
             if query and not (
-                query_lower in code.title.lower() or
-                query_lower in code.description.lower() or
-                query_lower in code.python_code.lower()
+                query_lower in code.title.lower()
+                or query_lower in code.description.lower()
+                or query_lower in code.python_code.lower()
             ):
                 continue
 
@@ -522,7 +556,7 @@ class CollaborativeWorkspaceManager:
         workspace = self.workspaces[workspace_id]
 
         try:
-            with open(output_file, 'w') as f:
+            with open(output_file, "w") as f:
                 json.dump(asdict(workspace), f, indent=2)
 
             logger.info(f"Workspace '{workspace.name}' exported to {output_file}")
@@ -544,32 +578,32 @@ class CollaborativeWorkspaceManager:
             New workspace ID if successful
         """
         try:
-            with open(input_file, 'r') as f:
+            with open(input_file, "r") as f:
                 data = json.load(f)
 
             # Generate new workspace ID
             new_workspace_id = str(uuid.uuid4())
 
             # Update metadata
-            data['workspace_id'] = new_workspace_id
-            data['created_by'] = user_id
-            data['created_at'] = time.time()
+            data["workspace_id"] = new_workspace_id
+            data["created_by"] = user_id
+            data["created_at"] = time.time()
 
             # Reconstruct and save
-            members = [TeamMember(**member) for member in data['members']]
-            shared_codes = [SharedCode(**code) for code in data['shared_codes']]
-            reviews = [CodeReview(**review) for review in data['reviews']]
+            members = [TeamMember(**member) for member in data["members"]]
+            shared_codes = [SharedCode(**code) for code in data["shared_codes"]]
+            reviews = [CodeReview(**review) for review in data["reviews"]]
 
             workspace = Workspace(
                 workspace_id=new_workspace_id,
-                name=data['name'],
-                description=data['description'],
+                name=data["name"],
+                description=data["description"],
                 created_by=user_id,
                 created_at=time.time(),
                 members=members,
                 shared_codes=shared_codes,
                 reviews=reviews,
-                settings=data['settings']
+                settings=data["settings"],
             )
 
             self.workspaces[new_workspace_id] = workspace

@@ -4,10 +4,11 @@ File handling utilities for the Enhanced Agentic Code Generator.
 
 import os
 import shutil
+from datetime import datetime
 from glob import glob
 from pathlib import Path
-from typing import List, Callable, Dict, Any
-from datetime import datetime
+from typing import Any, Callable, Dict, List
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -28,7 +29,7 @@ def read_file(file_path: str) -> str:
         IOError: If file cannot be read
     """
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
         logger.debug(f"Read {len(content)} characters from {file_path}")
         return content
@@ -53,7 +54,7 @@ def write_file(file_path: str, content: str) -> None:
         # Create directory if it doesn't exist
         Path(file_path).parent.mkdir(parents=True, exist_ok=True)
 
-        with open(file_path, 'w', encoding='utf-8') as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
         logger.debug(f"Wrote {len(content)} characters to {file_path}")
     except Exception as e:
@@ -66,7 +67,7 @@ def batch_process_files(
     pattern: str = "*.py",
     recursive: bool = True,
     converter: Callable = None,
-    **kwargs
+    **kwargs,
 ) -> List[Dict[str, Any]]:
     """
     Process multiple files in batch.
@@ -118,9 +119,7 @@ def batch_process_files(
             # Convert using provided function
             if converter:
                 result = converter(
-                    input_path=str(file_path),
-                    output_path=str(output_file),
-                    **kwargs
+                    input_path=str(file_path), output_path=str(output_file), **kwargs
                 )
             else:
                 # Default: just copy file
@@ -132,11 +131,7 @@ def batch_process_files(
 
         except Exception as e:
             logger.error(f"Failed to process {file_path}: {e}")
-            results.append({
-                "input_path": str(file_path),
-                "error": str(e),
-                "success": False
-            })
+            results.append({"input_path": str(file_path), "error": str(e), "success": False})
 
     return results
 
@@ -152,6 +147,7 @@ def get_project_structure(root_dir: str, max_depth: int = 3) -> Dict[str, Any]:
     Returns:
         Dictionary containing project structure
     """
+
     def _walk_dir(path: Path, current_depth: int) -> Dict[str, Any]:
         if current_depth > max_depth:
             return {"type": "directory", "truncated": True}
@@ -161,7 +157,7 @@ def get_project_structure(root_dir: str, max_depth: int = 3) -> Dict[str, Any]:
             for item in sorted(path.iterdir()):
                 if item.is_file():
                     items[item.name] = {"type": "file", "size": item.stat().st_size}
-                elif item.is_dir() and not item.name.startswith('.'):
+                elif item.is_dir() and not item.name.startswith("."):
                     items[item.name] = _walk_dir(item, current_depth + 1)
         except PermissionError:
             items["error"] = "Permission denied"
@@ -186,7 +182,7 @@ def find_files_by_extension(directory: str, extensions: List[str]) -> List[str]:
     Returns:
         List of file paths
     """
-    extensions = [f".{ext}" if not ext.startswith('.') else ext for ext in extensions]
+    extensions = [f".{ext}" if not ext.startswith(".") else ext for ext in extensions]
     matches = []
 
     for root, dirs, files in os.walk(directory):

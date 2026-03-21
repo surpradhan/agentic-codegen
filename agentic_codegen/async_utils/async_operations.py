@@ -82,9 +82,7 @@ async def async_execute_code(
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=timeout_seconds
-            )
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout_seconds)
             exit_code = process.returncode
         except asyncio.TimeoutError:
             process.kill()
@@ -114,9 +112,7 @@ async def async_compile_cpp(
     Returns:
         Tuple of (success, stdout, stderr)
     """
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".cpp", delete=False, encoding="utf-8"
-    ) as f:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".cpp", delete=False, encoding="utf-8") as f:
         f.write(code)
         temp_file = f.name
         output_file = temp_file + ".out"
@@ -131,9 +127,7 @@ async def async_compile_cpp(
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=timeout_seconds
-            )
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout_seconds)
             success = process.returncode == 0
         except asyncio.TimeoutError:
             process.kill()

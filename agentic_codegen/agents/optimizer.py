@@ -5,6 +5,7 @@ Applies algorithmic improvements, memory optimizations, and compiler-friendly tr
 """
 
 import re
+
 from ..utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -14,7 +15,7 @@ class OptimizerAgent:
     """Agent responsible for optimizing C++ code performance."""
 
     # Models known to support extended reasoning
-    REASONING_MODELS = {'gpt-4-turbo', 'gpt-4', 'o1', 'o3'}
+    REASONING_MODELS = {"gpt-4-turbo", "gpt-4", "o1", "o3"}
 
     def __init__(self, client, model: str):
         self.client = client
@@ -56,32 +57,28 @@ Apply all possible performance improvements while preserving exact output. Retur
 
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
+            {"role": "user", "content": user_prompt},
         ]
 
         try:
             logger.debug("Sending optimization request to LLM")
 
             # Use reasoning_effort if supported
-            kwargs = {
-                'model': self.model,
-                'messages': messages,
-                'temperature': 0.1
-            }
+            kwargs = {"model": self.model, "messages": messages, "temperature": 0.1}
             if self.supports_reasoning:
-                kwargs['reasoning_effort'] = "high"
+                kwargs["reasoning_effort"] = "high"
 
             response = self.client.chat.completions.create(**kwargs)
 
             optimized_code = response.choices[0].message.content
 
             # Robustly extract code from markdown blocks
-            code_match = re.search(r'```(?:cpp)?\n(.*?)\n```', optimized_code, re.DOTALL)
+            code_match = re.search(r"```(?:cpp)?\n(.*?)\n```", optimized_code, re.DOTALL)
             if code_match:
                 optimized_code = code_match.group(1)
             else:
                 # Fallback: strip common markdown markers
-                optimized_code = optimized_code.replace('```cpp', '').replace('```', '').strip()
+                optimized_code = optimized_code.replace("```cpp", "").replace("```", "").strip()
 
             logger.info(f"Optimized C++ code ({len(optimized_code)} characters)")
             return optimized_code

@@ -130,9 +130,7 @@ class AsyncAnthropicProvider(AsyncLLMProvider):
 
             self.client = AsyncAnthropic(api_key=api_key)
         except ImportError:
-            raise ImportError(
-                "anthropic library required for AsyncAnthropicProvider"
-            )
+            raise ImportError("anthropic library required for AsyncAnthropicProvider")
 
     async def chat_complete(
         self,
@@ -191,9 +189,7 @@ class AsyncLLMRouter:
             }
 
         if "ANTHROPIC_API_KEY" in config:
-            self.providers["anthropic"] = AsyncAnthropicProvider(
-                config["ANTHROPIC_API_KEY"]
-            )
+            self.providers["anthropic"] = AsyncAnthropicProvider(config["ANTHROPIC_API_KEY"])
             self.stats["anthropic"] = {
                 "calls": 0,
                 "errors": 0,

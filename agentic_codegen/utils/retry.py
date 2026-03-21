@@ -5,11 +5,11 @@ Implements exponential backoff with jitter for resilient API calls
 and operation retries.
 """
 
-import time
-import random
 import functools
 import logging
-from typing import Callable, Type, Tuple, Optional, Any
+import random
+import time
+from typing import Any, Callable, Optional, Tuple, Type
 
 from .exceptions import AgentException, is_retryable
 
@@ -57,7 +57,7 @@ class RetryConfig:
             Delay in seconds
         """
         # Exponential backoff: initial_delay * (backoff_factor ^ attempt)
-        delay = self.initial_delay * (self.backoff_factor ** attempt)
+        delay = self.initial_delay * (self.backoff_factor**attempt)
         delay = min(delay, self.max_delay)
 
         # Add jitter to prevent thundering herd
@@ -232,9 +232,7 @@ class CircuitBreaker:
         self.last_failure_time = time.time()
 
         if self.failure_count >= self.failure_threshold:
-            logger.error(
-                f"Circuit breaker opened after {self.failure_count} failures"
-            )
+            logger.error(f"Circuit breaker opened after {self.failure_count} failures")
             self.is_open = True
 
     def _should_attempt_recovery(self) -> bool:
@@ -275,10 +273,8 @@ def retry_with_fallback(
                     return func(*args, **kwargs)
                 except exceptions as e:
                     if attempt < max_attempts - 1:
-                        logger.warning(
-                            f"Primary function failed (attempt {attempt + 1}): {e}"
-                        )
-                        time.sleep(2 ** attempt)  # Exponential backoff
+                        logger.warning(f"Primary function failed (attempt {attempt + 1}): {e}")
+                        time.sleep(2**attempt)  # Exponential backoff
                     else:
                         logger.warning(f"Primary failed, using fallback: {e}")
 
@@ -291,6 +287,7 @@ def retry_with_fallback(
 
 
 # Convenience functions for common retry patterns
+
 
 def retry_on_api_error(func: Callable) -> Callable:
     """Retry on API errors with exponential backoff."""

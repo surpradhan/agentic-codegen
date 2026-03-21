@@ -5,10 +5,11 @@ Run history tracking and analytics for the Agentic Code Generator.
 import json
 import time
 import uuid
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -17,6 +18,7 @@ logger = get_logger(__name__)
 @dataclass
 class AgentStep:
     """Represents a single step in the agentic workflow."""
+
     agent_name: str
     step_type: str  # 'analysis', 'translation', 'optimization', 'verification', 'refinement'
     start_time: float
@@ -49,6 +51,7 @@ class AgentStep:
 @dataclass
 class ConversionRun:
     """Represents a complete conversion run."""
+
     run_id: str
     timestamp: float
     input_file: str
@@ -73,7 +76,7 @@ class ConversionRun:
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
         data = asdict(self)
-        data['datetime'] = self.datetime.isoformat()
+        data["datetime"] = self.datetime.isoformat()
         return data
 
 
@@ -101,24 +104,24 @@ class RunHistoryManager:
         """Load run history from file."""
         if self.history_file.exists():
             try:
-                with open(self.history_file, 'r') as f:
+                with open(self.history_file, "r") as f:
                     data = json.load(f)
 
                 self.runs = []
-                for run_data in data.get('runs', []):
+                for run_data in data.get("runs", []):
                     # Convert dict back to ConversionRun
-                    agent_steps = [AgentStep(**step) for step in run_data['agent_steps']]
+                    agent_steps = [AgentStep(**step) for step in run_data["agent_steps"]]
                     run = ConversionRun(
-                        run_id=run_data['run_id'],
-                        timestamp=run_data['timestamp'],
-                        input_file=run_data['input_file'],
-                        output_file=run_data['output_file'],
-                        target_language=run_data['target_language'],
-                        success=run_data['success'],
-                        total_duration=run_data['total_duration'],
+                        run_id=run_data["run_id"],
+                        timestamp=run_data["timestamp"],
+                        input_file=run_data["input_file"],
+                        output_file=run_data["output_file"],
+                        target_language=run_data["target_language"],
+                        success=run_data["success"],
+                        total_duration=run_data["total_duration"],
                         agent_steps=agent_steps,
-                        metadata=run_data['metadata'],
-                        error_summary=run_data.get('error_summary')
+                        metadata=run_data["metadata"],
+                        error_summary=run_data.get("error_summary"),
                     )
                     self.runs.append(run)
 
@@ -135,18 +138,18 @@ class RunHistoryManager:
         try:
             # Keep only the most recent runs
             if len(self.runs) > self.max_runs:
-                self.runs = self.runs[-self.max_runs:]
+                self.runs = self.runs[-self.max_runs :]
 
             data = {
-                'runs': [run.to_dict() for run in self.runs],
-                'last_updated': time.time(),
-                'total_runs': len(self.runs)
+                "runs": [run.to_dict() for run in self.runs],
+                "last_updated": time.time(),
+                "total_runs": len(self.runs),
             }
 
             # Ensure directory exists
             self.history_file.parent.mkdir(parents=True, exist_ok=True)
 
-            with open(self.history_file, 'w') as f:
+            with open(self.history_file, "w") as f:
                 json.dump(data, f, indent=2)
 
         except Exception as e:
@@ -173,7 +176,7 @@ class RunHistoryManager:
             success=False,
             total_duration=0.0,
             agent_steps=[],
-            metadata={}
+            metadata={},
         )
 
         logger.info(f"Started new conversion run {run_id} for {input_file}")
@@ -195,10 +198,7 @@ class RunHistoryManager:
             raise RuntimeError("No active run. Call start_run() first.")
 
         step = AgentStep(
-            agent_name=agent_name,
-            step_type=step_type,
-            start_time=time.time(),
-            **kwargs
+            agent_name=agent_name, step_type=step_type, start_time=time.time(), **kwargs
         )
 
         self.current_step = step
@@ -218,8 +218,10 @@ class RunHistoryManager:
         """
         if self.current_step:
             self.current_step.complete(success=success, error=error, **kwargs)
-            logger.debug(f"Completed agent step: {self.current_step.agent_name} - {self.current_step.step_type} "
-                        f"({'success' if success else 'failed'})")
+            logger.debug(
+                f"Completed agent step: {self.current_step.agent_name} - {self.current_step.step_type} "
+                f"({'success' if success else 'failed'})"
+            )
 
     def complete_run(self, output_file: str, success: bool, error_summary: str = None, **metadata):
         """
@@ -243,9 +245,11 @@ class RunHistoryManager:
         # Add to history
         self.runs.append(self.current_run)
 
-        logger.info(f"Completed conversion run {self.current_run.run_id}: "
-                   f"{'success' if success else 'failed'} "
-                   f"({self.current_run.total_duration:.2f}s)")
+        logger.info(
+            f"Completed conversion run {self.current_run.run_id}: "
+            f"{'success' if success else 'failed'} "
+            f"({self.current_run.total_duration:.2f}s)"
+        )
 
         # Save to disk
         self._save_history()
@@ -254,7 +258,9 @@ class RunHistoryManager:
         self.current_run = None
         self.current_step = None
 
-    def get_run_history(self, limit: int = 50, successful_only: bool = False) -> List[ConversionRun]:
+    def get_run_history(
+        self, limit: int = 50, successful_only: bool = False
+    ) -> List[ConversionRun]:
         """
         Get recent run history.
 
@@ -286,12 +292,12 @@ class RunHistoryManager:
 
         if not recent_runs:
             return {
-                'period_days': days,
-                'total_runs': 0,
-                'success_rate': 0.0,
-                'avg_duration': 0.0,
-                'most_used_language': None,
-                'error_summary': {}
+                "period_days": days,
+                "total_runs": 0,
+                "success_rate": 0.0,
+                "avg_duration": 0.0,
+                "most_used_language": None,
+                "error_summary": {},
             }
 
         successful_runs = [run for run in recent_runs if run.success]
@@ -305,7 +311,9 @@ class RunHistoryManager:
         languages = {}
         for run in recent_runs:
             languages[run.target_language] = languages.get(run.target_language, 0) + 1
-        most_used_language = max(languages.keys(), key=lambda k: languages[k]) if languages else None
+        most_used_language = (
+            max(languages.keys(), key=lambda k: languages[k]) if languages else None
+        )
 
         # Error summary
         errors = {}
@@ -314,13 +322,13 @@ class RunHistoryManager:
                 errors[run.error_summary] = errors.get(run.error_summary, 0) + 1
 
         return {
-            'period_days': days,
-            'total_runs': len(recent_runs),
-            'success_rate': success_rate,
-            'avg_duration': avg_duration,
-            'most_used_language': most_used_language,
-            'error_summary': errors,
-            'language_breakdown': languages
+            "period_days": days,
+            "total_runs": len(recent_runs),
+            "success_rate": success_rate,
+            "avg_duration": avg_duration,
+            "most_used_language": most_used_language,
+            "error_summary": errors,
+            "language_breakdown": languages,
         }
 
     def get_run_by_id(self, run_id: str) -> Optional[ConversionRun]:
@@ -363,36 +371,45 @@ class RunHistoryManager:
             format: Export format ('json' or 'csv')
         """
         if format.lower() == "json":
-            data = {
-                'export_time': time.time(),
-                'runs': [run.to_dict() for run in self.runs]
-            }
-            with open(output_file, 'w') as f:
+            data = {"export_time": time.time(), "runs": [run.to_dict() for run in self.runs]}
+            with open(output_file, "w") as f:
                 json.dump(data, f, indent=2)
 
         elif format.lower() == "csv":
             import csv
-            with open(output_file, 'w', newline='') as f:
+
+            with open(output_file, "w", newline="") as f:
                 writer = csv.writer(f)
                 # Write header
-                writer.writerow([
-                    'run_id', 'timestamp', 'datetime', 'input_file', 'output_file',
-                    'target_language', 'success', 'total_duration', 'error_summary'
-                ])
+                writer.writerow(
+                    [
+                        "run_id",
+                        "timestamp",
+                        "datetime",
+                        "input_file",
+                        "output_file",
+                        "target_language",
+                        "success",
+                        "total_duration",
+                        "error_summary",
+                    ]
+                )
 
                 # Write data
                 for run in self.runs:
-                    writer.writerow([
-                        run.run_id,
-                        run.timestamp,
-                        run.datetime.isoformat(),
-                        run.input_file,
-                        run.output_file,
-                        run.target_language,
-                        run.success,
-                        run.total_duration,
-                        run.error_summary or ''
-                    ])
+                    writer.writerow(
+                        [
+                            run.run_id,
+                            run.timestamp,
+                            run.datetime.isoformat(),
+                            run.input_file,
+                            run.output_file,
+                            run.target_language,
+                            run.success,
+                            run.total_duration,
+                            run.error_summary or "",
+                        ]
+                    )
 
         logger.info(f"Exported {len(self.runs)} runs to {output_file} in {format} format")
 

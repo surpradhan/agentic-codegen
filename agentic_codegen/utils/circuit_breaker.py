@@ -4,7 +4,8 @@ Circuit breaker pattern for robust agent error handling.
 
 import time
 from enum import Enum
-from typing import Callable, Any, Optional
+from typing import Any, Callable, Optional
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -12,18 +13,21 @@ logger = get_logger(__name__)
 
 class CircuitState(Enum):
     """Circuit breaker states."""
-    CLOSED = "closed"      # Normal operation
-    OPEN = "open"          # Failing, requests rejected
+
+    CLOSED = "closed"  # Normal operation
+    OPEN = "open"  # Failing, requests rejected
     HALF_OPEN = "half_open"  # Testing if service recovered
 
 
 class CircuitBreakerError(Exception):
     """Exception raised when circuit breaker is open."""
+
     pass
 
 
 class AgentUnavailableError(CircuitBreakerError):
     """Exception raised when an agent is temporarily unavailable."""
+
     pass
 
 
@@ -34,11 +38,13 @@ class CircuitBreaker:
     Prevents cascading failures by temporarily stopping calls to failing agents.
     """
 
-    def __init__(self,
-                 failure_threshold: int = 3,
-                 recovery_timeout: float = 60.0,
-                 expected_exception: Exception = Exception,
-                 name: str = "CircuitBreaker"):
+    def __init__(
+        self,
+        failure_threshold: int = 3,
+        recovery_timeout: float = 60.0,
+        expected_exception: Exception = Exception,
+        name: str = "CircuitBreaker",
+    ):
         """
         Initialize circuit breaker.
 
@@ -57,7 +63,9 @@ class CircuitBreaker:
         self.failure_count = 0
         self.last_failure_time = None
 
-        logger.info(f"Circuit breaker '{name}' initialized: threshold={failure_threshold}, timeout={recovery_timeout}s")
+        logger.info(
+            f"Circuit breaker '{name}' initialized: threshold={failure_threshold}, timeout={recovery_timeout}s"
+        )
 
     def call(self, func: Callable, *args, **kwargs) -> Any:
         """
@@ -122,17 +130,21 @@ class CircuitBreaker:
             self.state = CircuitState.OPEN
         elif self.state == CircuitState.CLOSED and self.failure_count >= self.failure_threshold:
             # Too many failures - open the circuit
-            logger.error(f"Circuit breaker '{self.name}' opening after {self.failure_count} failures")
+            logger.error(
+                f"Circuit breaker '{self.name}' opening after {self.failure_count} failures"
+            )
             self.state = CircuitState.OPEN
 
     def get_status(self) -> dict:
         """Get current circuit breaker status."""
         return {
-            'name': self.name,
-            'state': self.state.value,
-            'failure_count': self.failure_count,
-            'last_failure_time': self.last_failure_time,
-            'next_attempt_time': self.last_failure_time + self.recovery_timeout if self.last_failure_time else None
+            "name": self.name,
+            "state": self.state.value,
+            "failure_count": self.failure_count,
+            "last_failure_time": self.last_failure_time,
+            "next_attempt_time": self.last_failure_time + self.recovery_timeout
+            if self.last_failure_time
+            else None,
         }
 
 
@@ -141,15 +153,15 @@ class AgentCircuitBreaker(CircuitBreaker):
 
     def __init__(self, agent_name: str, **kwargs):
         super().__init__(
-            failure_threshold=kwargs.get('failure_threshold', 3),
-            recovery_timeout=kwargs.get('recovery_timeout', 120.0),  # 2 minutes for agents
-            expected_exception=kwargs.get('expected_exception', Exception),
-            name=agent_name
+            failure_threshold=kwargs.get("failure_threshold", 3),
+            recovery_timeout=kwargs.get("recovery_timeout", 120.0),  # 2 minutes for agents
+            expected_exception=kwargs.get("expected_exception", Exception),
+            name=agent_name,
         )
 
         # Agent-specific settings
-        self.max_consecutive_failures = kwargs.get('max_consecutive_failures', 5)
-        self.backoff_multiplier = kwargs.get('backoff_multiplier', 1.5)
+        self.max_consecutive_failures = kwargs.get("max_consecutive_failures", 5)
+        self.backoff_multiplier = kwargs.get("backoff_multiplier", 1.5)
 
     def _on_failure(self):
         """Enhanced failure handling for agents."""
@@ -158,11 +170,15 @@ class AgentCircuitBreaker(CircuitBreaker):
         # Implement exponential backoff for recovery timeout
         if self.failure_count > 1:
             self.recovery_timeout *= self.backoff_multiplier
-            logger.info(f"Circuit breaker '{self.name}' backoff increased to {self.recovery_timeout}s")
+            logger.info(
+                f"Circuit breaker '{self.name}' backoff increased to {self.recovery_timeout}s"
+            )
 
         # Permanent failure after too many consecutive failures
         if self.failure_count >= self.max_consecutive_failures:
-            logger.critical(f"Circuit breaker '{self.name}' permanently disabled after {self.failure_count} failures")
+            logger.critical(
+                f"Circuit breaker '{self.name}' permanently disabled after {self.failure_count} failures"
+            )
             # In a real system, you might want to alert administrators here
 
 
@@ -171,11 +187,7 @@ class AgentRegistry:
 
     def __init__(self):
         self.breakers = {}
-        self.global_stats = {
-            'total_calls': 0,
-            'total_failures': 0,
-            'active_breakers': 0
-        }
+        self.global_stats = {"total_calls": 0, "total_failures": 0, "active_breakers": 0}
 
     def register_agent(self, agent_name: str, **kwargs) -> AgentCircuitBreaker:
         """Register a new agent with circuit breaker."""
@@ -185,7 +197,7 @@ class AgentRegistry:
 
         breaker = AgentCircuitBreaker(agent_name, **kwargs)
         self.breakers[agent_name] = breaker
-        self.global_stats['active_breakers'] += 1
+        self.global_stats["active_breakers"] += 1
 
         logger.info(f"Registered agent '{agent_name}' with circuit breaker")
         return breaker
@@ -198,19 +210,21 @@ class AgentRegistry:
         """Call an agent function with circuit breaker protection."""
         breaker = self.get_breaker(agent_name)
         if not breaker:
-            logger.warning(f"No circuit breaker registered for agent '{agent_name}', calling directly")
+            logger.warning(
+                f"No circuit breaker registered for agent '{agent_name}', calling directly"
+            )
             return func(*args, **kwargs)
 
-        self.global_stats['total_calls'] += 1
+        self.global_stats["total_calls"] += 1
 
         try:
             result = breaker.call(func, *args, **kwargs)
             return result
         except AgentUnavailableError:
-            self.global_stats['total_failures'] += 1
+            self.global_stats["total_failures"] += 1
             raise
         except Exception as e:
-            self.global_stats['total_failures'] += 1
+            self.global_stats["total_failures"] += 1
             raise e
 
     def get_global_stats(self) -> dict:

@@ -5,6 +5,7 @@ Comprehensive testing of the Agentic Code Generator with various Python code exa
 
 import sys
 import os
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 from agentic_codegen.core.main import CodeGenerator
@@ -15,9 +16,9 @@ logger = setup_logger(__name__)
 
 def test_fibonacci():
     """Test with recursive Fibonacci function."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: Recursive Fibonacci Function")
-    print("="*60)
+    print("=" * 60)
 
     code = """
 def fibonacci(n):
@@ -35,10 +36,10 @@ print(f"Fibonacci(10) = {result}")
 
     print("📝 Input Python Code:")
     print(code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📄 Generated C++ Code:")
     print(cpp_code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📊 Results:")
     print(f"✓ Success: {metadata.get('success', False)}")
     print(f"✓ Verification: {metadata.get('verification_result', 'N/A')}")
@@ -48,9 +49,9 @@ print(f"Fibonacci(10) = {result}")
 
 def test_mathematical_computation():
     """Test with mathematical computation (Pi calculation)."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: Mathematical Computation (Pi Calculation)")
-    print("="*60)
+    print("=" * 60)
 
     code = """
 import math
@@ -92,10 +93,10 @@ print(f"Actual Pi: {math.pi:.6f}")
 
     print("📝 Input Python Code:")
     print(code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📄 Generated C++ Code:")
     print(cpp_code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📊 Results:")
     print(f"✓ Success: {metadata.get('success', False)}")
     print(f"✓ Verification: {metadata.get('verification_result', 'N/A')}")
@@ -105,9 +106,9 @@ print(f"Actual Pi: {math.pi:.6f}")
 
 def test_data_processing():
     """Test with data processing operations."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: Data Processing Operations")
-    print("="*60)
+    print("=" * 60)
 
     code = """
 def process_data(data):
@@ -160,10 +161,10 @@ print(f"Filtered (>5): {filtered}")
 
     print("📝 Input Python Code:")
     print(code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📄 Generated C++ Code:")
     print(cpp_code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📊 Results:")
     print(f"✓ Success: {metadata.get('success', False)}")
     print(f"✓ Verification: {metadata.get('verification_result', 'N/A')}")
@@ -173,9 +174,9 @@ print(f"Filtered (>5): {filtered}")
 
 def test_string_manipulation():
     """Test with string processing operations."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: String Manipulation")
-    print("="*60)
+    print("=" * 60)
 
     code = """
 def reverse_words(text):
@@ -216,10 +217,10 @@ print(f"Is palindrome: {is_palindrome}")
 
     print("📝 Input Python Code:")
     print(code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📄 Generated C++ Code:")
     print(cpp_code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📊 Results:")
     print(f"✓ Success: {metadata.get('success', False)}")
     print(f"✓ Verification: {metadata.get('verification_result', 'N/A')}")
@@ -229,9 +230,9 @@ print(f"Is palindrome: {is_palindrome}")
 
 def test_complex_algorithm():
     """Test with a more complex algorithm."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: Complex Algorithm (Sorting)")
-    print("="*60)
+    print("=" * 60)
 
     code = """
 def bubble_sort(arr):
@@ -295,10 +296,10 @@ print(f"Binary search for {search_target}: index {search_result}")
 
     print("📝 Input Python Code:")
     print(code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📄 Generated C++ Code:")
     print(cpp_code)
-    print("\n" + "-"*50)
+    print("\n" + "-" * 50)
     print("📊 Results:")
     print(f"✓ Success: {metadata.get('success', False)}")
     print(f"✓ Verification: {metadata.get('verification_result', 'N/A')}")
@@ -308,9 +309,9 @@ print(f"Binary search for {search_target}: index {search_result}")
 
 def test_error_handling():
     """Test error handling with problematic code."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🧪 TESTING: Error Handling")
-    print("="*60)
+    print("=" * 60)
 
     # Test with dangerous code
     dangerous_code = """
@@ -353,10 +354,10 @@ broken function()
 def run_comprehensive_tests():
     """Run all comprehensive tests."""
     print("🚀 STARTING COMPREHENSIVE TESTING OF AGENTIC CODE GENERATOR")
-    print("="*80)
+    print("=" * 80)
 
     # Check environment
-    groq_key = os.getenv('GROQ_API_KEY')
+    groq_key = os.getenv("GROQ_API_KEY")
     if not groq_key:
         print("⚠️  WARNING: GROQ_API_KEY not set. Some tests may fail.")
         print("   Set it with: export GROQ_API_KEY=your_key_here")
@@ -372,9 +373,9 @@ def run_comprehensive_tests():
         test_complex_algorithm()
         test_error_handling()
 
-        print("\\n" + "="*80)
+        print("\\n" + "=" * 80)
         print("🎉 COMPREHENSIVE TESTING COMPLETED!")
-        print("="*80)
+        print("=" * 80)
         print("📊 Summary:")
         print("• Tested 6 different types of Python code")
         print("• Validated input sanitization and security")
@@ -384,6 +385,7 @@ def run_comprehensive_tests():
     except Exception as e:
         print(f"\\n❌ Testing failed with error: {e}")
         import traceback
+
         traceback.print_exc()
 
 
