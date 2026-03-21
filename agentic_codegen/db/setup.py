@@ -55,12 +55,14 @@ def _create_indices(db: Database) -> None:
         # Create indices for performance_metrics table
         session.execute(
             text(
-                "CREATE INDEX IF NOT EXISTS ix_performance_metrics_run_id ON performance_metrics(run_id)"
+                "CREATE INDEX IF NOT EXISTS ix_performance_metrics_run_id"
+                " ON performance_metrics(run_id)"
             )
         )
         session.execute(
             text(
-                "CREATE INDEX IF NOT EXISTS ix_performance_metrics_metric_name ON performance_metrics(metric_name)"
+                "CREATE INDEX IF NOT EXISTS ix_performance_metrics_metric_name"
+                " ON performance_metrics(metric_name)"
             )
         )
 

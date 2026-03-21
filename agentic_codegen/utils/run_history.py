@@ -6,7 +6,7 @@ import json
 import time
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -138,7 +138,7 @@ class RunHistoryManager:
         try:
             # Keep only the most recent runs
             if len(self.runs) > self.max_runs:
-                self.runs = self.runs[-self.max_runs :]
+                self.runs = self.runs[-self.max_runs:]
 
             data = {
                 "runs": [run.to_dict() for run in self.runs],
@@ -219,7 +219,8 @@ class RunHistoryManager:
         if self.current_step:
             self.current_step.complete(success=success, error=error, **kwargs)
             logger.debug(
-                f"Completed agent step: {self.current_step.agent_name} - {self.current_step.step_type} "
+                f"Completed agent step: {self.current_step.agent_name} "
+                f"- {self.current_step.step_type} "
                 f"({'success' if success else 'failed'})"
             )
 

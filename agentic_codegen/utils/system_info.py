@@ -2,7 +2,6 @@
 System information utilities for the Enhanced Agentic Code Generator.
 """
 
-import os
 import platform
 from typing import Any, Dict
 

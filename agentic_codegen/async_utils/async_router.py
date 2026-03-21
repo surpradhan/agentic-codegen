@@ -242,7 +242,7 @@ class AsyncLLMRouter:
             self._record_success(provider_name, duration)
             return response
 
-        except Exception as e:
+        except Exception:
             self._record_error(provider_name)
             raise
 

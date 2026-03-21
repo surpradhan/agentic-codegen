@@ -62,10 +62,13 @@ class TranslatorAgent:
         class_count = analysis.get("classes", 0)
         function_count = analysis.get("functions", 0)
 
-        prompt = f"""You are an expert C++ code translator specializing in converting Python code to high-performance C++.
-
-Your task is to convert Python code into high performance C++ code that produces identical output.
-
+        prompt = (
+            "You are an expert C++ code translator specializing in converting "
+            "Python code to high-performance C++.\n\n"
+            "Your task is to convert Python code into high performance C++ code "
+            "that produces identical output.\n"
+        )
+        prompt += f"""
 CODE ANALYSIS:
 - Complexity level: {complexity}/10
 - Functions: {function_count}

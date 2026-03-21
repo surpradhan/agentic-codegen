@@ -54,8 +54,8 @@ class RustHandler(TargetLanguageHandler):
         Returns:
             str: System prompt optimized for Rust translation
         """
-        return f"""You are an expert Rust code generator. Your task is to convert Python code to idiomatic,
-high-performance Rust code.
+        return f"""You are an expert Rust code generator.
+Your task is to convert Python code to idiomatic, high-performance Rust code.
 
 **Guidelines:**
 1. **Memory Safety**: Leverage Rust's ownership system

@@ -9,7 +9,7 @@ import logging
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from .exceptions import APIError, ModelError
+from .exceptions import ModelError
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +195,7 @@ class FallbackModelManager:
         self.clients: Dict[str, Any] = {}
         self._initialize_clients()
 
-    def _initialize_clients(self) -> None:
+    def _initialize_clients(self) -> None:  # noqa: C901
         """Initialize LLM clients for available providers."""
         # Try to initialize Groq
         if self.config.get("GROQ_API_KEY"):
@@ -238,7 +238,8 @@ class FallbackModelManager:
         if not self.clients:
             raise ModelError(
                 "No LLM clients could be initialized. "
-                "Please set at least one API key (GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY)"
+                "Please set at least one API key "
+                "(GROQ_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY)"
             )
 
     def get_client(self, model_name: str) -> Any:

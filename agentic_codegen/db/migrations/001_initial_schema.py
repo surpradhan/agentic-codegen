@@ -24,20 +24,22 @@ def upgrade(database_url: str) -> None:
     Base.metadata.create_all(bind=engine)
 
     # Create indices for performance
+    index_sqls = [
+        "CREATE INDEX IF NOT EXISTS ix_runs_created_at ON runs(created_at DESC)",
+        "CREATE INDEX IF NOT EXISTS ix_runs_status ON runs(status)",
+        "CREATE INDEX IF NOT EXISTS ix_runs_target_language ON runs(target_language)",
+        "CREATE INDEX IF NOT EXISTS ix_runs_success ON runs(success)",
+        "CREATE INDEX IF NOT EXISTS ix_agent_steps_run_id ON agent_steps(run_id)",
+        "CREATE INDEX IF NOT EXISTS ix_agent_steps_status ON agent_steps(status)",
+        "CREATE INDEX IF NOT EXISTS ix_agent_steps_agent_name ON agent_steps(agent_name)",
+        "CREATE INDEX IF NOT EXISTS ix_performance_metrics_run_id"
+        " ON performance_metrics(run_id)",
+        "CREATE INDEX IF NOT EXISTS ix_performance_metrics_metric_name"
+        " ON performance_metrics(metric_name)",
+    ]
     with engine.begin() as conn:
-        conn.exec_driver_sql(
-            """
-            CREATE INDEX IF NOT EXISTS ix_runs_created_at ON runs(created_at DESC);
-            CREATE INDEX IF NOT EXISTS ix_runs_status ON runs(status);
-            CREATE INDEX IF NOT EXISTS ix_runs_target_language ON runs(target_language);
-            CREATE INDEX IF NOT EXISTS ix_runs_success ON runs(success);
-            CREATE INDEX IF NOT EXISTS ix_agent_steps_run_id ON agent_steps(run_id);
-            CREATE INDEX IF NOT EXISTS ix_agent_steps_status ON agent_steps(status);
-            CREATE INDEX IF NOT EXISTS ix_agent_steps_agent_name ON agent_steps(agent_name);
-            CREATE INDEX IF NOT EXISTS ix_performance_metrics_run_id ON performance_metrics(run_id);
-            CREATE INDEX IF NOT EXISTS ix_performance_metrics_metric_name ON performance_metrics(metric_name);
-            """
-        )
+        for sql in index_sqls:
+            conn.exec_driver_sql(sql)
 
     engine.dispose()
 

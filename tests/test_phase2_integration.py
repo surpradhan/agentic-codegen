@@ -7,13 +7,12 @@ async operations, and type safety.
 import asyncio
 import os
 import time
-from typing import Any, Dict
 
 import pytest
 
 from agentic_codegen.async_utils import AsyncLLMRouter, async_read_file, async_write_file
 from agentic_codegen.cache import CodeAnalysisCache, LRUCache
-from agentic_codegen.db import Database, get_db, init_db
+from agentic_codegen.db import Database, init_db
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
 from agentic_codegen.types.agent_types import AgentResult, CodeAnalysis, ValidationResult
@@ -324,7 +323,7 @@ int add(int a, int b) {
     def test_security_score(self) -> None:
         """Test security scoring."""
         safe_code = "def safe(): return 1"
-        score = get_metrics_collector()
+        get_metrics_collector()
 
         result = validate_code(safe_code, "python")
         assert result.security_valid is True

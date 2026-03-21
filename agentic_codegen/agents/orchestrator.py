@@ -78,7 +78,9 @@ class OrchestratorAgent:
         logger.info(f"Target language: {self.language_handler.get_language_name()}")
         logger.info(f"Fallback strategy: {self.fallback_strategy.fallback_order}")
 
-    def generate_code(self, python_code: str, input_file: str = None) -> Tuple[str, str, str]:
+    def generate_code(  # noqa: C901
+        self, python_code: str, input_file: str = None
+    ) -> Tuple[str, str, str]:
         """
         Main orchestration method for code generation.
 

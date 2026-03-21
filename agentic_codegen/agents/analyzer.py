@@ -67,7 +67,7 @@ class AnalyzerAgent:
             logger.error(error_msg)
             return {"error": error_msg}
 
-    def _analyze_tree_single_pass(self, tree: ast.AST) -> Dict[str, Any]:
+    def _analyze_tree_single_pass(self, tree: ast.AST) -> Dict[str, Any]:  # noqa: C901
         """
         Single-pass AST analysis collecting all metrics at once.
         This replaces multiple ast.walk() calls with one efficient pass.

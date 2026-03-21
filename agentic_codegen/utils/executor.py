@@ -84,7 +84,7 @@ def compile_and_run_cpp(
             compile_cmd = [compiler] + flags.split() + [cpp_file_path, "-o", exe_path]
             logger.debug(f"Compile command: {' '.join(compile_cmd)}")
 
-            compile_result = subprocess.run(
+            subprocess.run(
                 compile_cmd, check=True, text=True, capture_output=True, timeout=30
             )
 
@@ -147,7 +147,7 @@ def benchmark_code(python_code: str, cpp_code: str, iterations: int = 5) -> dict
     for i in range(iterations):
         # Benchmark Python
         start = time.time()
-        python_output = run_python_code(python_code)
+        run_python_code(python_code)
         python_time = time.time() - start
         python_times.append(python_time)
 
@@ -216,7 +216,7 @@ def compile_cpp_once(
         compile_cmd = [compiler] + flags.split() + [cpp_file_path, "-o", exe_path]
         logger.debug(f"Compile command: {' '.join(compile_cmd)}")
 
-        compile_result = subprocess.run(
+        subprocess.run(
             compile_cmd, check=True, text=True, capture_output=True, timeout=30
         )
 

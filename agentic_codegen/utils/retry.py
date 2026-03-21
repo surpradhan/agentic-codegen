@@ -11,7 +11,6 @@ import random
 import time
 from typing import Any, Callable, Optional, Tuple, Type
 
-from .exceptions import AgentException, is_retryable
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +135,8 @@ def retry(
                     # Calculate delay and log
                     delay = config.get_delay(attempt)
                     logger.warning(
-                        f"Attempt {attempt + 1}/{config.max_attempts} failed for {func.__name__}: {e}. "
+                        f"Attempt {attempt + 1}/{config.max_attempts} failed "
+                        f"for {func.__name__}: {e}. "
                         f"Retrying in {delay:.2f}s..."
                     )
 
@@ -218,7 +218,7 @@ class CircuitBreaker:
             self._on_success()
             return result
 
-        except self.expected_exception as e:
+        except self.expected_exception:
             self._on_failure()
             raise
 

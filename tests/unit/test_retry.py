@@ -6,7 +6,7 @@ for resilient error handling.
 """
 
 import time
-from unittest.mock import Mock, call, patch
+from unittest.mock import Mock
 
 import pytest
 

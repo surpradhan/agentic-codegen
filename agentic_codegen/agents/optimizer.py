@@ -47,13 +47,12 @@ Focus on:
 
 Return only the optimized C++ code wrapped in ```cpp code blocks, with no additional explanation."""
 
-        user_prompt = f"""Optimize this C++ code for maximum performance:
-
-```cpp
-{cpp_code}
-```
-
-Apply all possible performance improvements while preserving exact output. Return ONLY the optimized code."""
+        user_prompt = (
+            f"Optimize this C++ code for maximum performance:\n\n"
+            f"```cpp\n{cpp_code}\n```\n\n"
+            "Apply all possible performance improvements while preserving exact output. "
+            "Return ONLY the optimized code."
+        )
 
         messages = [
             {"role": "system", "content": system_prompt},

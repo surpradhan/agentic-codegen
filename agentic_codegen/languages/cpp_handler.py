@@ -9,7 +9,6 @@ Handles:
 """
 
 import logging
-import os
 import re
 import subprocess
 import tempfile
@@ -17,8 +16,6 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from ..utils.exceptions import CompilationError, ExecutionError
-from ..utils.exceptions import TimeoutError as AgentTimeoutError
 from .base_handler import TargetLanguageHandler
 
 logger = logging.getLogger(__name__)
@@ -59,8 +56,8 @@ class CppHandler(TargetLanguageHandler):
         Returns:
             str: System prompt optimized for C++ translation
         """
-        return f"""You are an expert C++ code generator. Your task is to convert Python code to idiomatic,
-high-performance C++ code.
+        return f"""You are an expert C++ code generator.
+Your task is to convert Python code to idiomatic, high-performance C++ code.
 
 **Guidelines:**
 1. **Use standard C++ libraries** (iostream, vector, map, algorithm, etc.)

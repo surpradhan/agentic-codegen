@@ -9,9 +9,8 @@ This module provides:
 """
 
 import logging
-import time
 from typing import Any, Dict, List, Optional
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 

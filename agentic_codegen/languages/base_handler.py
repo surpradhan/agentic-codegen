@@ -209,4 +209,7 @@ class TargetLanguageHandler(ABC):
 
     def __repr__(self) -> str:
         """Developer-friendly representation."""
-        return f"{self.__class__.__name__}(language='{self.get_language_name()}', ext='{self.get_file_extension()}')"
+        return (
+            f"{self.__class__.__name__}("
+            f"language='{self.get_language_name()}', ext='{self.get_file_extension()}')"
+        )

@@ -4,7 +4,7 @@ Input validation and sanitization utilities.
 
 import ast
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from .logger import get_logger
 
@@ -157,13 +157,11 @@ class CodeValidator:
 
         return {"issues": issues, "warnings": warnings}
 
-    def _count_ast_nodes(self, tree: ast.AST) -> Dict[str, int]:
+    def _count_ast_nodes(self, tree: ast.AST) -> Dict[str, int]:  # noqa: C901
         """Count different types of AST nodes."""
         counts = {}
 
         for node in ast.walk(tree):
-            node_type = type(node).__name__.lower()
-
             if isinstance(node, ast.FunctionDef):
                 counts["function"] = counts.get("function", 0) + 1
                 if any(
@@ -266,7 +264,7 @@ class CodeValidator:
             "has_external": len(external_libs) > 0,
         }
 
-    def sanitize_code(self, code: str) -> str:
+    def sanitize_code(self, code: str) -> str:  # noqa: C901
         """Sanitize code by removing potentially harmful imports using AST."""
         try:
             tree = ast.parse(code)

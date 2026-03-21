@@ -51,7 +51,8 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
         gr.HTML(
             """
         <div class="title">🚀 Agentic Code Generator</div>
-        <div class="subtitle">Convert Python to high-performance C++ using autonomous AI agents</div>
+        <div class="subtitle">Convert Python to high-performance C++ using autonomous AI agents
+        </div>
         """
         )
 
@@ -148,7 +149,10 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                     with gr.Column():
                         compiler_flags = gr.Textbox(
                             label="Compiler Flags",
-                            value="-std=c++17 -Ofast -mcpu=native -flto=thin -fvisibility=hidden -DNDEBUG",
+                            value=(
+                                "-std=c++17 -Ofast -mcpu=native "
+                                "-flto=thin -fvisibility=hidden -DNDEBUG"
+                            ),
                             lines=3,
                         )
                         enable_logging = gr.Checkbox(label="Enable detailed logging", value=False)
@@ -182,14 +186,14 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                         )
 
                     with gr.TabItem("📈 Performance Timeline"):
-                        timeline_chart = gr.HTML(
+                        gr.HTML(
                             label="Agent Execution Timeline",
                             value=get_timeline_visualization_html(),
                             elem_classes="timeline-chart",
                         )
 
                     with gr.TabItem("🔄 Agent Communication"):
-                        communication_log = gr.JSON(label="Inter-Agent Communication Log", value={})
+                        gr.JSON(label="Inter-Agent Communication Log", value={})
 
                 # Detailed step breakdown
                 flow_steps = gr.Dataframe(
@@ -358,7 +362,9 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                                 review_code = gr.Dropdown(choices=[], label="Select Code to Review")
                                 review_description = gr.Textbox(
                                     label="Review Description",
-                                    placeholder="Please review this performance-critical implementation",
+                                    placeholder=(
+                                        "Please review this performance-critical implementation"
+                                    ),
                                 )
                                 review_reviewers = gr.Textbox(
                                     label="Reviewer IDs (comma-separated)",
@@ -366,7 +372,7 @@ def create_interface(generator: CodeGenerator) -> gr.Blocks:
                                 )
 
                             with gr.Column():
-                                pending_reviews = gr.Dataframe(
+                                gr.Dataframe(
                                     headers=["Code", "Requester", "Status", "Requested"],
                                     label="Pending Reviews",
                                     value=[],
@@ -468,7 +474,6 @@ def convert_code(python_code: str) -> Tuple[str, str, str]:
         cpp_code, metadata = generator.convert(python_code)
 
         verification = metadata.get("verification_result", "Unknown")
-        python_output = metadata.get("python_output", "")
 
         # Create progress summary
         lines_count = len(python_code.split("\n"))
@@ -529,7 +534,7 @@ def batch_convert(input_dir: str, output_dir: str, pattern: str, recursive: bool
         return f"❌ Batch conversion failed: {str(e)}"
 
 
-def run_benchmark(python_code: str) -> str:
+def run_benchmark(python_code: str) -> str:  # noqa: C901
     """Handle benchmarking requests."""
     try:
         results = generator.benchmark(python_code)
@@ -565,8 +570,8 @@ def run_benchmark(python_code: str) -> str:
             if speedup != "N/A" and isinstance(speedup, (int, float)):
                 benchmark_report += f"• Performance speedup: {speedup:.1f}x\\n"
         else:
-            benchmark_report += f"• C++ execution time: Failed\\n"
-            benchmark_report += f"• Performance speedup: N/A (C++ compilation failed)\\n"
+            benchmark_report += "• C++ execution time: Failed\\n"
+            benchmark_report += "• Performance speedup: N/A (C++ compilation failed)\\n"
 
         benchmark_report += """\\n📈 Detailed Results:\\n"""
 
@@ -678,9 +683,12 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
         return """
         <div style="text-align: center; padding: 40px; color: #666;">
             <h3>🎨 Agentic Flow Visualization</h3>
-            <p>Select a conversion run from the dropdown above to visualize the multi-agent workflow with interactive diagrams.</p>
+            <p>Select a conversion run from the dropdown above to visualize
+            the multi-agent workflow with interactive diagrams.</p>
             <div style="margin: 20px 0;">
-                <div style="display: inline-block; background: linear-gradient(45deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border-radius: 10px;">
+                <div style="display: inline-block;
+                    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+                    color: white; padding: 10px 20px; border-radius: 10px;">
                     ✨ Interactive Features Coming Soon
                 </div>
             </div>
@@ -694,10 +702,13 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
 
     html = f"""
     <div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;">
             <h4 style="margin: 0; color: #2c3e50;">🎨 Interactive Agent Workflow</h4>
             <div style="display: flex; gap: 10px; align-items: center;">
-                <span style="background: {'#27ae60' if success else '#e74c3c'}; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px;">
+                <span style="background: {'#27ae60' if success else '#e74c3c'};
+                    color: white; padding: 5px 10px;
+                    border-radius: 15px; font-size: 12px;">
                     {'✅ SUCCESS' if success else '❌ FAILED'}
                 </span>
                 <span style="color: #7f8c8d; font-size: 14px;">
@@ -706,7 +717,9 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
             </div>
         </div>
 
-        <div style="position: relative; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 15px; padding: 20px; margin: 20px 0;">
+        <div style="position: relative;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px; padding: 20px; margin: 20px 0;">
     """
 
     # Enhanced workflow steps with animations and progress bars
@@ -749,19 +762,33 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
         progress = min(100, (i + 1) * 20)  # Simulated progress
 
         html += f"""
-        <div style="display: flex; align-items: center; margin: 15px 0; padding: 15px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 5px solid {agent['color']};">
-            <div style="width: 50px; height: 50px; border-radius: 50%; background: {agent['color']}; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; margin-right: 15px;">
+        <div style="display: flex; align-items: center; margin: 15px 0; padding: 15px;
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 5px solid {agent['color']};">
+            <div style="width: 50px; height: 50px; border-radius: 50%;
+                background: {agent['color']}; display: flex; align-items: center;
+                justify-content: center; color: white; font-size: 20px;
+                margin-right: 15px;">
                 {agent['icon']}
             </div>
             <div style="flex: 1;">
-                <div style="font-weight: bold; color: #2c3e50; margin-bottom: 5px;">{agent['name']}</div>
-                <div style="color: #7f8c8d; font-size: 14px; margin-bottom: 8px;">{agent['desc']}</div>
-                <div style="width: 100%; height: 6px; background: #ecf0f1; border-radius: 3px; overflow: hidden;">
-                    <div style="width: {progress}%; height: 100%; background: {agent['color']}; border-radius: 3px; transition: width 0.5s ease;"></div>
+                <div style="font-weight: bold; color: #2c3e50;
+                    margin-bottom: 5px;">{agent['name']}</div>
+                <div style="color: #7f8c8d; font-size: 14px;
+                    margin-bottom: 8px;">{agent['desc']}</div>
+                <div style="width: 100%; height: 6px; background: #ecf0f1;
+                    border-radius: 3px; overflow: hidden;">
+                    <div style="width: {progress}%; height: 100%;
+                        background: {agent['color']}; border-radius: 3px;
+                        transition: width 0.5s ease;"></div>
                 </div>
             </div>
             <div style="text-align: right; min-width: 80px;">
-                <div style="font-weight: bold; color: {'#27ae60' if status == 'completed' else '#e74c3c' if status == 'failed' else '#f39c12'};">
+                <div style="font-weight: bold; color: {
+                    '#27ae60' if status == 'completed'
+                    else '#e74c3c' if status == 'failed'
+                    else '#f39c12'};">
                     {status.title()}
                 </div>
                 <div style="color: #7f8c8d; font-size: 12px;">
@@ -777,18 +804,23 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
     html += """
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
-            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; text-align: center;">
+        <div style="display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; margin-top: 20px;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white; padding: 15px; border-radius: 10px; text-align: center;">
                 <div style="font-size: 24px; margin-bottom: 5px;">🎯</div>
                 <div style="font-weight: bold;">Success Rate</div>
                 <div style="font-size: 18px;">{'95.95%' if success else 'Failed'}</div>
             </div>
-            <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 15px; border-radius: 10px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                color: white; padding: 15px; border-radius: 10px; text-align: center;">
                 <div style="font-size: 24px; margin-bottom: 5px;">⚡</div>
                 <div style="font-weight: bold;">Performance</div>
                 <div style="font-size: 18px;">{total_duration:.2f}s</div>
             </div>
-            <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 15px; border-radius: 10px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                color: white; padding: 15px; border-radius: 10px; text-align: center;">
                 <div style="font-size: 24px; margin-bottom: 5px;">🤖</div>
                 <div style="font-weight: bold;">Agents Used</div>
                 <div style="font-size: 18px;">{len(agent_steps)}</div>
@@ -806,7 +838,8 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
         return """
         <div style="text-align: center; padding: 40px; color: #666;">
             <h3>📈 Performance Timeline</h3>
-            <p>Select a conversion run to view the detailed performance timeline of agent execution.</p>
+            <p>Select a conversion run to view the detailed performance
+            timeline of agent execution.</p>
         </div>
         """
 
@@ -827,7 +860,6 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
     """
 
     current_time = 0
-    max_duration = max((step.get("duration", 0) for step in agent_steps), default=1)
 
     for i, step in enumerate(agent_steps):
         start_time = current_time
@@ -843,14 +875,16 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
         agent_name = step.get("agent_name", "Unknown").replace("Agent", "")
 
         html += f"""
-        <div style="position: absolute; top: {top_pos}px; left: {left_pos}px; width: {width}px; height: 25px;
-                    background: {color}; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-                    color: white; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        <div style="position: absolute; top: {top_pos}px; left: {left_pos}px;
+                    width: {width}px; height: 25px; background: {color};
+                    border-radius: 12px; display: flex; align-items: center;
+                    justify-content: center; color: white; font-size: 11px;
+                    font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
             {agent_name}
         </div>
 
-        <div style="position: absolute; top: {top_pos - 15}px; left: {left_pos + width + 10}px;
-                    color: #2c3e50; font-size: 12px;">
+        <div style="position: absolute; top: {top_pos - 15}px;
+                    left: {left_pos + width + 10}px; color: #2c3e50; font-size: 12px;">
             {duration:.2f}s
         </div>
         """
@@ -862,7 +896,9 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
 
             <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px;">
                 <h5 style="margin: 0 0 10px 0; color: #2c3e50;">📊 Performance Breakdown</h5>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                <div style="display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                    gap: 10px;">
     """
 
     for step in agent_steps:
@@ -1184,7 +1220,7 @@ Reviewers will be notified and can:
         return f"❌ Failed to request review: {str(e)}"
 
 
-def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
+def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:  # noqa: C901
     """Generate workspace analytics and visualizations."""
     try:
         if not workspace_id:
@@ -1201,27 +1237,38 @@ def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
         # Create analytics visualization
         html = f"""
         <div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-            <h4 style="color: #2c3e50; margin-bottom: 20px;">📊 {stats['workspace_name']} Analytics</h4>
+            <h4 style="color: #2c3e50; margin-bottom: 20px;">
+                📊 {stats['workspace_name']} Analytics</h4>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+            <div style="display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px; margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white; padding: 20px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 32px; margin-bottom: 10px;">👥</div>
-                    <div style="font-size: 24px; font-weight: bold;">{stats['total_members']}</div>
+                    <div style="font-size: 24px; font-weight: bold;">
+                        {stats['total_members']}</div>
                     <div>Total Members</div>
                 </div>
-                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                    color: white; padding: 20px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 32px; margin-bottom: 10px;">📄</div>
-                    <div style="font-size: 24px; font-weight: bold;">{stats['total_codes']}</div>
+                    <div style="font-size: 24px; font-weight: bold;">
+                        {stats['total_codes']}</div>
                     <div>Shared Codes</div>
                 </div>
-                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                    color: white; padding: 20px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 32px; margin-bottom: 10px;">🔍</div>
-                    <div style="font-size: 24px; font-weight: bold;">{stats['total_reviews']}</div>
+                    <div style="font-size: 24px; font-weight: bold;">
+                        {stats['total_reviews']}</div>
                     <div>Code Reviews</div>
                 </div>
-                <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+                    color: white; padding: 20px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 32px; margin-bottom: 10px;">📈</div>
-                    <div style="font-size: 24px; font-weight: bold;">{stats['review_completion_rate']:.1%}</div>
+                    <div style="font-size: 24px; font-weight: bold;">
+                        {stats['review_completion_rate']:.1%}</div>
                     <div>Review Completion</div>
                 </div>
             </div>
@@ -1240,8 +1287,11 @@ def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
                     <span style="font-weight: bold;">{lang.upper()}</span>
                     <span>{count}</span>
                 </div>
-                <div style="width: 100%; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden;">
-                    <div style="width: {percentage:.1f}%; height: 100%; background: linear-gradient(90deg, #3498db, #2980b9); border-radius: 4px;"></div>
+                <div style="width: 100%; height: 8px; background: #ecf0f1;
+                    border-radius: 4px; overflow: hidden;">
+                    <div style="width: {percentage:.1f}%; height: 100%;
+                        background: linear-gradient(90deg, #3498db, #2980b9);
+                        border-radius: 4px;"></div>
                 </div>
             </div>
             """
@@ -1250,7 +1300,8 @@ def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:
                 </div>
             </div>
 
-            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #27ae60;">
+            <div style="margin-top: 20px; padding: 15px; background: white;
+                border-radius: 8px; border-left: 4px solid #27ae60;">
                 <h5 style="color: #2c3e50; margin-bottom: 10px;">💡 Insights</h5>
                 <ul style="color: #7f8c8d; margin: 0; padding-left: 20px;">
         """

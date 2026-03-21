@@ -407,7 +407,7 @@ class LLMRouter:
 
         self._initialize_providers()
 
-    def _initialize_providers(self) -> None:
+    def _initialize_providers(self) -> None:  # noqa: C901
         """Initialize all available LLM providers."""
         # Initialize Groq
         if self.config.get("GROQ_API_KEY"):

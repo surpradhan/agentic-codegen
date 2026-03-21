@@ -5,8 +5,7 @@ Tests language-specific code generation, compilation, and execution
 without depending on external compilers (uses mocks).
 """
 
-from pathlib import Path
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -365,7 +364,7 @@ class TestBaseHandlerAbstraction:
     def test_cannot_instantiate_abstract_base_class(self):
         """Test that abstract base class cannot be instantiated."""
         with pytest.raises(TypeError):
-            handler = TargetLanguageHandler()
+            TargetLanguageHandler()
 
     def test_benchmark_uses_compile_and_execute(self):
         """Test that benchmark method uses compile_and_execute."""

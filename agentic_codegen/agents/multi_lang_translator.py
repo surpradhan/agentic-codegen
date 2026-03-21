@@ -131,8 +131,11 @@ class MultiLangTranslatorAgent:
         config = self.language_configs[target_lang]
         complexity = analysis.get("complexity", 1)
 
-        prompt = f"""You are an expert {config['name']} developer specializing in converting Python code to high-performance {config['name']}.
-
+        prompt = (
+            f"You are an expert {config['name']} developer specializing in converting "
+            f"Python code to high-performance {config['name']}.\n"
+        )
+        prompt += f"""
 LANGUAGE: {config['name']} {config['version']}
 PARADIGM: {config['paradigm']}
 MEMORY: {config['memory_management']}
@@ -155,7 +158,6 @@ REQUIREMENTS:
 7. Preserve exact Python output format and precision
 8. Use modern language features ({config['version']})
 """
-
         # Language-specific optimizations
         if target_lang == "cpp":
             prompt += """
@@ -220,20 +222,20 @@ SWIFT SPECIFIC:
             else "Use standard conversion practices."
         )
 
-        prompt = f"""Convert this Python code to high-performance {config['name']}:
-
-```python
-{python_code}
-```
-
-CONVERSION GUIDANCE:
-{hints_text}
-
-Ensure the {config['name']} code produces identical output with optimal performance using {config['name']} best practices."""
+        lang_name = config['name']
+        prompt = (
+            f"Convert this Python code to high-performance {lang_name}:\n\n"
+            f"```python\n{python_code}\n```\n\n"
+            f"CONVERSION GUIDANCE:\n{hints_text}\n\n"
+            f"Ensure the {lang_name} code produces identical output with optimal performance "
+            f"using {lang_name} best practices."
+        )
 
         return prompt
 
-    def _generate_conversion_hints(self, analysis: Dict[str, Any], target_lang: str) -> list:
+    def _generate_conversion_hints(  # noqa: C901
+        self, analysis: Dict[str, Any], target_lang: str
+    ) -> list:
         """Generate language-specific conversion hints."""
         hints = []
 
@@ -310,8 +312,6 @@ Ensure the {config['name']} code produces identical output with optimal performa
 
     def _generate_fallback_code(self, python_code: str, target_lang: str) -> str:
         """Generate fallback code when translation fails."""
-        config = self.language_configs[target_lang]
-
         fallback_templates = {
             "cpp": """#include <iostream>
 #include <string>

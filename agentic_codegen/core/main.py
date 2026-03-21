@@ -159,7 +159,7 @@ class CodeGenerator:
         logger.info(f"Conversion complete. Output written to: {output_path}")
         return metadata
 
-    def convert_directory(
+    def convert_directory(  # noqa: C901
         self,
         input_dir: str,
         output_dir: str,
@@ -467,7 +467,7 @@ Examples:
     return parser
 
 
-def main():
+def main():  # noqa: C901
     """Main entry point for command-line interface."""
     parser = create_argument_parser()
     args = parser.parse_args()

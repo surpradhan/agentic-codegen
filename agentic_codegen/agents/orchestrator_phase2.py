@@ -18,7 +18,7 @@ from agentic_codegen.db import get_db
 from agentic_codegen.languages import CppHandler, GoHandler, RustHandler, TargetLanguageHandler
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
-from agentic_codegen.types.agent_types import AgentResult, CodeAnalysis, ValidationResult
+from agentic_codegen.types.agent_types import CodeAnalysis, ValidationResult
 from agentic_codegen.utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -257,9 +257,6 @@ class Phase2IntegratedOrchestrator:
         Returns:
             Translated code
         """
-        # Create prompt (simplified)
-        prompt = f"Convert to {self.target_language}: {python_code[:500]}"
-
         # Use cache for operation if available
         if self.operation_cache:
             cached = self.operation_cache.get("translate", code=python_code)

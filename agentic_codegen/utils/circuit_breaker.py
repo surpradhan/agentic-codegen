@@ -64,7 +64,8 @@ class CircuitBreaker:
         self.last_failure_time = None
 
         logger.info(
-            f"Circuit breaker '{name}' initialized: threshold={failure_threshold}, timeout={recovery_timeout}s"
+            f"Circuit breaker '{name}' initialized: threshold={failure_threshold}, "
+            f"timeout={recovery_timeout}s"
         )
 
     def call(self, func: Callable, *args, **kwargs) -> Any:
@@ -177,7 +178,8 @@ class AgentCircuitBreaker(CircuitBreaker):
         # Permanent failure after too many consecutive failures
         if self.failure_count >= self.max_consecutive_failures:
             logger.critical(
-                f"Circuit breaker '{self.name}' permanently disabled after {self.failure_count} failures"
+                f"Circuit breaker '{self.name}' permanently disabled "
+                f"after {self.failure_count} failures"
             )
             # In a real system, you might want to alert administrators here
 

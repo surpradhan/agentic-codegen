@@ -7,7 +7,6 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import List, Optional
 
 import psutil
 
@@ -37,7 +36,8 @@ class MemoryManager:
         self.max_history_size = 100
 
         logger.info(
-            f"Memory manager initialized: max_memory={max_memory_mb}MB, cleanup_interval={cleanup_interval}s"
+            f"Memory manager initialized: max_memory={max_memory_mb}MB, "
+            f"cleanup_interval={cleanup_interval}s"
         )
 
     def check_memory_usage(self) -> bool:

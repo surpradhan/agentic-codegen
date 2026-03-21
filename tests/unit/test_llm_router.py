@@ -5,12 +5,12 @@ Tests the provider interface, statistics tracking, router selection logic,
 and multi-provider failover.
 """
 
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import pytest
 
-from agentic_codegen.utils.exceptions import APIError, ModelError
-from agentic_codegen.utils.llm_router import LLMProvider, LLMRouter, ProviderStats
+from agentic_codegen.utils.exceptions import ModelError
+from agentic_codegen.utils.llm_router import LLMRouter, ProviderStats
 
 
 class TestProviderStats:

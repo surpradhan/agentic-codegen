@@ -13,9 +13,7 @@ Tests all major features including:
 """
 
 import os
-import shutil
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -24,11 +22,10 @@ import pytest
 # Add project to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from agentic_codegen.agents.orchestrator import OrchestratorAgent
-from agentic_codegen.core.main import CodeGenerator
-from agentic_codegen.utils.collaborative_workspace import get_workspace_manager
-from agentic_codegen.utils.logger import get_logger
-from agentic_codegen.utils.run_history import get_run_history_manager
+from agentic_codegen.core.main import CodeGenerator  # noqa: E402
+from agentic_codegen.utils.collaborative_workspace import get_workspace_manager  # noqa: E402
+from agentic_codegen.utils.logger import get_logger  # noqa: E402
+from agentic_codegen.utils.run_history import get_run_history_manager  # noqa: E402
 
 logger = get_logger(__name__)
 

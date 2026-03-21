@@ -1,7 +1,7 @@
 """Security validators for code safety."""
 
 import re
-from typing import List
+from typing import List, Optional
 
 from agentic_codegen.types.agent_types import ValidationResult
 
@@ -140,7 +140,7 @@ class SecurityValidator:
         for match in re.finditer(r"def\s+(\w+)\s*\(", code):
             func_name = match.group(1)
             # Look for recursive call to this function in the code
-            if re.search(r"\b" + re.escape(func_name) + r"\s*\(", code[match.end() :]):
+            if re.search(r"\b" + re.escape(func_name) + r"\s*\(", code[match.end():]):
                 result.warnings.append(f"Found potential unbounded recursion in '{func_name}'")
 
     def _check_input_validation(self, code: str, result: ValidationResult) -> None:
