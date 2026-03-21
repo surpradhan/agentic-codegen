@@ -9,19 +9,7 @@ Migration ID: 001
 Created: 2026-03-19
 """
 
-from sqlalchemy import (
-    JSON,
-    Boolean,
-    DateTime,
-    Float,
-    ForeignKey,
-    Index,
-    Integer,
-    String,
-    Text,
-    create_engine,
-)
-from sqlalchemy.orm import Session
+from sqlalchemy import create_engine
 
 from agentic_codegen.db.models import Base
 

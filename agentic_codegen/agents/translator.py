@@ -170,7 +170,7 @@ CONVERSION HINTS:
                                 if not isinstance(stmt, (ast.FunctionDef, ast.ClassDef)):
                                     return True
             return False
-        except:
+        except Exception:
             # If parsing fails, assume there might be module-level code
             return True
 

@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ..agents.orchestrator import OrchestratorAgent
 from ..utils.config import get_llm_client, load_config
-from ..utils.file_handler import batch_process_files, read_file, write_file
+from ..utils.file_handler import read_file, write_file
 from ..utils.logger import setup_logger
 from ..utils.validation import CodeValidator
 

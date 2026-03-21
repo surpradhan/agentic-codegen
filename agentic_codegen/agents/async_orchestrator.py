@@ -10,13 +10,16 @@ from typing import Any, Dict, Optional, Tuple
 from uuid import uuid4
 
 from agentic_codegen.async_utils import AsyncLLMRouter
-from agentic_codegen.async_utils.async_operations import async_execute_code
 from agentic_codegen.cache import get_code_analysis_cache
 from agentic_codegen.db import get_db
-from agentic_codegen.languages import CppHandler, GoHandler, RustHandler, TargetLanguageHandler
+from agentic_codegen.languages import (
+    CppHandler,
+    GoHandler,
+    RustHandler,
+    TargetLanguageHandler,
+)
 from agentic_codegen.metrics import get_metrics_collector
 from agentic_codegen.security import validate_code
-from agentic_codegen.types.agent_types import AgentResult
 from agentic_codegen.utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -185,7 +188,10 @@ class AsyncOrchestratorAgent:
                 },
                 {
                     "role": "user",
-                    "content": f"Convert this Python code to {self.target_language}:\n\n{python_code}",
+                    "content": (
+                        f"Convert this Python code to {self.target_language}:\n\n"
+                        f"{python_code}"
+                    ),
                 },
             ]
 

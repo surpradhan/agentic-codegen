@@ -10,10 +10,10 @@ Verifies all Phase 2 components are working correctly:
 
 import asyncio
 import sys
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 from agentic_codegen.async_utils import AsyncLLMRouter, async_read_file, async_write_file
-from agentic_codegen.cache import CodeAnalysisCache, LRUCache, get_code_analysis_cache
+from agentic_codegen.cache import LRUCache, get_code_analysis_cache
 from agentic_codegen.db import get_db
 from agentic_codegen.db.setup import verify_database
 from agentic_codegen.metrics import get_metrics_collector

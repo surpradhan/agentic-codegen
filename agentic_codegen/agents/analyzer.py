@@ -9,7 +9,7 @@ This agent parses Python code using AST to understand:
 """
 
 import ast
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from ..utils.logger import setup_logger
 
@@ -85,7 +85,6 @@ class AnalyzerAgent:
             "numbers": 0,
         }
         function_names = set()
-        function_calls = set()
         recursive_functions = set()
 
         # First pass: collect names and calls at function level
@@ -99,8 +98,6 @@ class AnalyzerAgent:
                             recursive_functions.add(node.name)
 
         # Second pass: count everything
-        max_depth = 0
-        current_depth = 0
         control_flow_count = 0
 
         for node in ast.walk(tree):

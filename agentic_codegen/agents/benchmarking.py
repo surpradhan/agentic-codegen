@@ -183,7 +183,7 @@ class BenchmarkingAgent:
 
             # Time execution
             start_time = time.perf_counter()
-            result = subprocess.run([exe_path], check=True, capture_output=True, timeout=60)
+            subprocess.run([exe_path], check=True, capture_output=True, timeout=60)
             execution_time = time.perf_counter() - start_time
 
             return execution_time

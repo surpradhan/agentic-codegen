@@ -5,7 +5,7 @@ Replaces analyzer.py once type migration is complete.
 """
 
 import ast
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from agentic_codegen.types.agent_types import CodeAnalysis
 from agentic_codegen.utils.logger import setup_logger

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any, List, Optional
 from uuid import uuid4
 
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, func
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -312,7 +312,7 @@ class Database:
         total = session.query(func.count(Run.id)).filter(Run.created_at >= cutoff).scalar()
         successful = (
             session.query(func.count(Run.id))
-            .filter(Run.created_at >= cutoff, Run.success == True)
+            .filter(Run.created_at >= cutoff, Run.success)
             .scalar()
         )
         session.close()

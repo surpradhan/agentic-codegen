@@ -152,7 +152,6 @@ class TargetLanguageHandler(ABC):
                 - 'error' (str): Error message if benchmarking failed
         """
         import statistics
-        import time
 
         logger.info(f"Benchmarking {self.language_name} code ({iterations} iterations)")
 

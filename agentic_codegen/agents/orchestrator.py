@@ -9,25 +9,13 @@ This is the main agent that manages the workflow:
 """
 
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Tuple
 
-from ..languages import CppHandler, GoHandler, RustHandler, TargetLanguageHandler
-from ..utils.circuit_breaker import call_with_breaker, get_agent_registry, register_agent_breaker
-from ..utils.exceptions import (
-    AgentException,
-    AnalysisError,
-    CompilationError,
-    ExecutionError,
-    TranslationError,
-    ValidationError,
-    VerificationError,
-)
-from ..utils.executor import compile_and_run_cpp, run_python_code
+from ..languages import CppHandler, GoHandler, RustHandler
+from ..utils.executor import run_python_code
 from ..utils.logger import setup_logger
-from ..utils.memory_manager import check_memory_threshold, get_memory_manager
 from ..utils.model_fallback import ModelFallbackStrategy
-from ..utils.run_history import AgentStep, get_run_history_manager
-from ..utils.validation import CodeValidator
+from ..utils.run_history import get_run_history_manager
 from .analyzer import AnalyzerAgent
 from .optimizer import OptimizerAgent
 from .refiner import RefinerAgent
@@ -107,14 +95,14 @@ class OrchestratorAgent:
 
         # Initialize run tracking
         history_manager = get_run_history_manager()
-        run_id = history_manager.start_run(
+        history_manager.start_run(
             input_file or "inline_code", self.language_handler.get_language_name()
         )
 
         try:
             # Step 1: Analyze Python code
             logger.info("📊 Analyzing Python code...")
-            analysis_step = history_manager.start_agent_step("AnalyzerAgent", "analysis")
+            history_manager.start_agent_step("AnalyzerAgent", "analysis")
             analysis = self.analyzer.analyze(python_code)
             history_manager.complete_agent_step(success="error" not in analysis, details=analysis)
 
@@ -131,7 +119,7 @@ class OrchestratorAgent:
 
             # Step 2: Get Python output for verification
             logger.info("🐍 Running Python code to establish baseline...")
-            exec_step = history_manager.start_agent_step("Executor", "execution")
+            history_manager.start_agent_step("Executor", "execution")
             python_output = run_python_code(python_code)
             history_manager.complete_agent_step(
                 success=not python_output.startswith("Error:"),
@@ -157,7 +145,7 @@ class OrchestratorAgent:
                     # Generate/Refine target language code
                     if iteration == 0:
                         logger.info(f"📝 Translating to {language_name}...")
-                        translate_step = history_manager.start_agent_step(
+                        history_manager.start_agent_step(
                             "TranslatorAgent", "translation", model_used=self.model
                         )
                         generated_code = self.translator.translate(python_code, analysis)
@@ -167,7 +155,7 @@ class OrchestratorAgent:
                         )
                     else:
                         logger.info(f"🔧 Refining {language_name} code based on verification...")
-                        refine_step = history_manager.start_agent_step(
+                        history_manager.start_agent_step(
                             "RefinerAgent", "refinement", model_used=self.model
                         )
                         generated_code = self.refiner.refine(
@@ -184,7 +172,7 @@ class OrchestratorAgent:
                     # Apply optimization for complex code
                     if iteration == 0 and analysis.get("complexity", 1) > 3:
                         logger.info(f"⚡ Optimizing {language_name} code for complex input...")
-                        optimize_step = history_manager.start_agent_step(
+                        history_manager.start_agent_step(
                             "OptimizerAgent", "optimization", model_used=self.model
                         )
                         generated_code = self.optimizer.optimize(generated_code)
@@ -209,7 +197,7 @@ class OrchestratorAgent:
 
                     # Compile and execute using language handler
                     logger.info(f"🔨 Compiling {language_name} code...")
-                    compile_step = history_manager.start_agent_step("Compiler", "compilation")
+                    history_manager.start_agent_step("Compiler", "compilation")
                     result = self.language_handler.compile_and_execute(generated_code)
                     history_manager.complete_agent_step(
                         success=result["success"],
@@ -222,6 +210,10 @@ class OrchestratorAgent:
                     if not result["success"]:
                         logger.warning(f"❌ Compilation failed: {result['error']}")
                         if iteration == self.max_iterations - 1:
+                            error_msg = (
+                                f"Compilation failed after {self.max_iterations} attempts: "
+                                f"{result['error']}"
+                            )
                             history_manager.complete_run(
                                 "",
                                 False,
@@ -229,7 +221,7 @@ class OrchestratorAgent:
                             )
                             return (
                                 generated_code,
-                                f"Compilation failed after {self.max_iterations} attempts: {result['error']}",
+                                error_msg,
                                 python_output,
                             )
                         continue
@@ -239,7 +231,7 @@ class OrchestratorAgent:
 
                     # Verify outputs
                     logger.info("🔍 Verifying outputs...")
-                    verify_step = history_manager.start_agent_step("VerifierAgent", "verification")
+                    history_manager.start_agent_step("VerifierAgent", "verification")
                     match, verification_result = self.verifier.verify_outputs(
                         python_output, generated_output
                     )
