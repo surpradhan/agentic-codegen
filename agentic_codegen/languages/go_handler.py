@@ -9,8 +9,6 @@ Handles:
 """
 
 import logging
-import os
-import re
 import subprocess
 import tempfile
 import time
@@ -56,7 +54,7 @@ class GoHandler(TargetLanguageHandler):
         Returns:
             str: System prompt optimized for Go translation
         """
-        return f"""You are an expert Go developer. Your task is to convert Python code to idiomatic,
+        return """You are an expert Go developer. Your task is to convert Python code to idiomatic,
 efficient Go code.
 
 **Guidelines:**

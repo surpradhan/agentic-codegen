@@ -386,7 +386,7 @@ class TestBaseHandlerAbstraction:
         # This will fail without actual compiler, but we're testing the pattern
         try:
             handler.benchmark("int main() {}", iterations=2)
-        except:
+        except Exception:
             pass  # Expected to fail without compiler
 
         # Should have been called at least once
