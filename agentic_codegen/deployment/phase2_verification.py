@@ -132,7 +132,7 @@ class Phase2Verification:
                 logger.info("CodeAnalysis dataclass working")
                 self._record_result("CodeAnalysis Dataclass", True)
             else:
-                self._record_result("CodeAnalysis Dataclass", False)
+                self._record_result("CodeAnalysis Dataclass", False)  # type: ignore[unreachable]
 
             # Test AgentResult dataclass
             result = AgentResult(
@@ -145,7 +145,7 @@ class Phase2Verification:
                 logger.info("AgentResult dataclass working")
                 self._record_result("AgentResult Dataclass", True)
             else:
-                self._record_result("AgentResult Dataclass", False)
+                self._record_result("AgentResult Dataclass", False)  # type: ignore[unreachable]
 
             # Test ValidationResult dataclass
             validation = ValidationResult(is_valid=True)
@@ -153,7 +153,9 @@ class Phase2Verification:
                 logger.info("ValidationResult dataclass working")
                 self._record_result("ValidationResult Dataclass", True)
             else:
-                self._record_result("ValidationResult Dataclass", False)
+                self._record_result(  # type: ignore[unreachable]
+                    "ValidationResult Dataclass", False
+                )
 
             # Test to_dict conversion
             analysis_dict = analysis.to_dict()
@@ -171,7 +173,7 @@ class Phase2Verification:
         """Verify async operations."""
         try:
             # Test async file operations
-            async def test_async_files():
+            async def test_async_files() -> bool:
                 try:
                     await async_write_file("/tmp/phase2_test.txt", "test content")
                     content = await async_read_file("/tmp/phase2_test.txt")

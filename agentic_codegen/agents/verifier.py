@@ -5,7 +5,7 @@ Uses intelligent comparison algorithms to detect output differences and similari
 """
 
 import difflib
-from typing import Tuple
+from typing import Any, Dict, Tuple
 
 from ..utils.logger import setup_logger
 
@@ -88,14 +88,14 @@ class VerifierAgent:
 
         return difflib.SequenceMatcher(None, python_clean, cpp_clean).ratio()
 
-    def analyze_differences(self, python_output: str, cpp_output: str) -> dict:
+    def analyze_differences(self, python_output: str, cpp_output: str) -> Dict[str, Any]:
         """Provide detailed analysis of output differences."""
         python_clean = self._clean_output(python_output)
         cpp_clean = self._clean_output(cpp_output)
 
         matcher = difflib.SequenceMatcher(None, python_clean, cpp_clean)
 
-        differences = {
+        differences: Dict[str, Any] = {
             "similarity_ratio": matcher.ratio(),
             "python_lines": len(python_clean.split("\n")),
             "cpp_lines": len(cpp_clean.split("\n")),

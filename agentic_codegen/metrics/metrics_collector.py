@@ -2,7 +2,7 @@
 
 import time
 from contextlib import contextmanager
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from agentic_codegen.db.database import get_db
 
@@ -10,13 +10,13 @@ from agentic_codegen.db.database import get_db
 class MetricsCollector:
     """Collects and records performance metrics."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize metrics collector."""
         self.metrics: Dict[str, List[float]] = {}
         self.counters: Dict[str, int] = {}
-        self.db = None
+        self.db: Optional[Any] = None
 
-    def set_database(self, db) -> None:
+    def set_database(self, db: Any) -> None:
         """Set database for persisting metrics.
 
         Args:
@@ -99,7 +99,7 @@ class MetricsCollector:
         return self.counters.get(counter_name, 0)
 
     @contextmanager
-    def timer(self, metric_name: str, run_id: Optional[str] = None):
+    def timer(self, metric_name: str, run_id: Optional[str] = None) -> Iterator[None]:
         """Context manager for timing operations.
 
         Args:
@@ -198,7 +198,7 @@ def get_metric_stats(metric_name: str) -> Optional[Dict[str, float]]:
 
 
 @contextmanager
-def time_operation(metric_name: str, run_id: Optional[str] = None):
+def time_operation(metric_name: str, run_id: Optional[str] = None) -> Iterator[None]:
     """Time an operation using global collector.
 
     Args:

@@ -152,11 +152,11 @@ class AnalyzerAgent:
         """Estimate max nesting depth using proper scope tracking."""
 
         class DepthVisitor(ast.NodeVisitor):
-            def __init__(self):
+            def __init__(self) -> None:
                 self.max_depth = 0
                 self.current_depth = 0
 
-            def visit(self, node):
+            def visit(self, node: ast.AST) -> None:
                 if isinstance(node, (ast.If, ast.For, ast.While, ast.With, ast.Try)):
                     self.current_depth += 1
                     self.max_depth = max(self.max_depth, self.current_depth)

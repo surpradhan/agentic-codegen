@@ -72,7 +72,11 @@ def get_optimization_hints() -> Dict[str, Any]:
     Returns:
         Dictionary of optimization recommendations
     """
-    hints = {"cpu_extensions": [], "memory_optimization": False, "compiler_flags": []}
+    hints: Dict[str, Any] = {
+        "cpu_extensions": [],
+        "memory_optimization": False,
+        "compiler_flags": [],
+    }
 
     try:
         # Check for CPU extensions

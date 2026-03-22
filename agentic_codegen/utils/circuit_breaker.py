@@ -4,7 +4,7 @@ Circuit breaker pattern for robust agent error handling.
 
 import time
 from enum import Enum
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Dict, Optional, Type
 
 from .logger import get_logger
 
@@ -42,9 +42,9 @@ class CircuitBreaker:
         self,
         failure_threshold: int = 3,
         recovery_timeout: float = 60.0,
-        expected_exception: Exception = Exception,
+        expected_exception: Type[Exception] = Exception,
         name: str = "CircuitBreaker",
-    ):
+    ) -> None:
         """
         Initialize circuit breaker.
 
@@ -61,14 +61,14 @@ class CircuitBreaker:
 
         self.state = CircuitState.CLOSED
         self.failure_count = 0
-        self.last_failure_time = None
+        self.last_failure_time: Optional[float] = None
 
         logger.info(
             f"Circuit breaker '{name}' initialized: threshold={failure_threshold}, "
             f"timeout={recovery_timeout}s"
         )
 
-    def call(self, func: Callable, *args, **kwargs) -> Any:
+    def call(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """
         Execute function with circuit breaker protection.
 
@@ -110,7 +110,7 @@ class CircuitBreaker:
         elapsed = time.time() - self.last_failure_time
         return elapsed >= self.recovery_timeout
 
-    def _on_success(self):
+    def _on_success(self) -> None:
         """Handle successful function call."""
         if self.state == CircuitState.HALF_OPEN:
             logger.info(f"Circuit breaker '{self.name}' recovered - moving to CLOSED")
@@ -120,7 +120,7 @@ class CircuitBreaker:
             # Reset failure count on success
             self.failure_count = max(0, self.failure_count - 1)
 
-    def _on_failure(self):
+    def _on_failure(self) -> None:
         """Handle failed function call."""
         self.failure_count += 1
         self.last_failure_time = time.time()
@@ -136,7 +136,7 @@ class CircuitBreaker:
             )
             self.state = CircuitState.OPEN
 
-    def get_status(self) -> dict:
+    def get_status(self) -> Dict[str, Any]:
         """Get current circuit breaker status."""
         return {
             "name": self.name,
@@ -152,7 +152,7 @@ class CircuitBreaker:
 class AgentCircuitBreaker(CircuitBreaker):
     """Specialized circuit breaker for AI agents."""
 
-    def __init__(self, agent_name: str, **kwargs):
+    def __init__(self, agent_name: str, **kwargs: Any) -> None:
         super().__init__(
             failure_threshold=kwargs.get("failure_threshold", 3),
             recovery_timeout=kwargs.get("recovery_timeout", 120.0),  # 2 minutes for agents
@@ -164,7 +164,7 @@ class AgentCircuitBreaker(CircuitBreaker):
         self.max_consecutive_failures = kwargs.get("max_consecutive_failures", 5)
         self.backoff_multiplier = kwargs.get("backoff_multiplier", 1.5)
 
-    def _on_failure(self):
+    def _on_failure(self) -> None:
         """Enhanced failure handling for agents."""
         super()._on_failure()
 
@@ -187,11 +187,15 @@ class AgentCircuitBreaker(CircuitBreaker):
 class AgentRegistry:
     """Registry for managing multiple agent circuit breakers."""
 
-    def __init__(self):
-        self.breakers = {}
-        self.global_stats = {"total_calls": 0, "total_failures": 0, "active_breakers": 0}
+    def __init__(self) -> None:
+        self.breakers: Dict[str, AgentCircuitBreaker] = {}
+        self.global_stats: Dict[str, int] = {
+            "total_calls": 0,
+            "total_failures": 0,
+            "active_breakers": 0,
+        }
 
-    def register_agent(self, agent_name: str, **kwargs) -> AgentCircuitBreaker:
+    def register_agent(self, agent_name: str, **kwargs: Any) -> AgentCircuitBreaker:
         """Register a new agent with circuit breaker."""
         if agent_name in self.breakers:
             logger.warning(f"Agent '{agent_name}' already registered, returning existing breaker")
@@ -208,7 +212,9 @@ class AgentRegistry:
         """Get circuit breaker for an agent."""
         return self.breakers.get(agent_name)
 
-    def call_agent(self, agent_name: str, func: Callable, *args, **kwargs) -> Any:
+    def call_agent(
+        self, agent_name: str, func: Callable[..., Any], *args: Any, **kwargs: Any
+    ) -> Any:
         """Call an agent function with circuit breaker protection."""
         breaker = self.get_breaker(agent_name)
         if not breaker:
@@ -229,15 +235,15 @@ class AgentRegistry:
             self.global_stats["total_failures"] += 1
             raise e
 
-    def get_global_stats(self) -> dict:
+    def get_global_stats(self) -> Dict[str, int]:
         """Get global statistics."""
         return self.global_stats.copy()
 
-    def get_all_status(self) -> dict:
+    def get_all_status(self) -> Dict[str, Any]:
         """Get status of all circuit breakers."""
         return {name: breaker.get_status() for name, breaker in self.breakers.items()}
 
-    def reset_breaker(self, agent_name: str):
+    def reset_breaker(self, agent_name: str) -> None:
         """Reset a specific circuit breaker."""
         breaker = self.get_breaker(agent_name)
         if breaker:
@@ -246,9 +252,9 @@ class AgentRegistry:
             breaker.last_failure_time = None
             logger.info(f"Reset circuit breaker for agent '{agent_name}'")
 
-    def reset_all(self):
+    def reset_all(self) -> None:
         """Reset all circuit breakers."""
-        for name, breaker in self.breakers.items():
+        for name in list(self.breakers.keys()):
             self.reset_breaker(name)
         logger.info("Reset all circuit breakers")
 
@@ -262,11 +268,13 @@ def get_agent_registry() -> AgentRegistry:
     return agent_registry
 
 
-def register_agent_breaker(agent_name: str, **kwargs) -> AgentCircuitBreaker:
+def register_agent_breaker(agent_name: str, **kwargs: Any) -> AgentCircuitBreaker:
     """Convenience function to register an agent breaker."""
     return agent_registry.register_agent(agent_name, **kwargs)
 
 
-def call_with_breaker(agent_name: str, func: Callable, *args, **kwargs) -> Any:
+def call_with_breaker(
+    agent_name: str, func: Callable[..., Any], *args: Any, **kwargs: Any
+) -> Any:
     """Convenience function to call agent with breaker protection."""
     return agent_registry.call_agent(agent_name, func, *args, **kwargs)

@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .base_handler import TargetLanguageHandler
 
@@ -142,7 +142,7 @@ Your task is to convert Python code to idiomatic, high-performance Rust code.
 
     def compile_and_execute(
         self, code: str, timeout: int = 30, test_input: Optional[str] = None
-    ) -> Dict:
+    ) -> Dict[str, Any]:
         """
         Compile and execute Rust code.
 

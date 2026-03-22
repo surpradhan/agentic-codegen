@@ -5,6 +5,7 @@ Applies algorithmic improvements, memory optimizations, and compiler-friendly tr
 """
 
 import re
+from typing import Any
 
 from ..utils.logger import setup_logger
 
@@ -17,7 +18,7 @@ class OptimizerAgent:
     # Models known to support extended reasoning
     REASONING_MODELS = {"gpt-4-turbo", "gpt-4", "o1", "o3"}
 
-    def __init__(self, client, model: str):
+    def __init__(self, client: Any, model: str) -> None:
         self.client = client
         self.model = model
         # Determine reasoning support once during init
@@ -69,7 +70,7 @@ Return only the optimized C++ code wrapped in ```cpp code blocks, with no additi
 
             response = self.client.chat.completions.create(**kwargs)
 
-            optimized_code = response.choices[0].message.content
+            optimized_code = response.choices[0].message.content or ""
 
             # Robustly extract code from markdown blocks
             code_match = re.search(r"```(?:cpp)?\n(.*?)\n```", optimized_code, re.DOTALL)

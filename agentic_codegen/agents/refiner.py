@@ -4,6 +4,8 @@ Refiner Agent - Refines C++ code when verification fails.
 Uses verification feedback to improve code generation and fix output mismatches.
 """
 
+from typing import Any
+
 from ..utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -12,7 +14,7 @@ logger = setup_logger(__name__)
 class RefinerAgent:
     """Agent responsible for refining C++ code based on verification feedback."""
 
-    def __init__(self, client, model: str):
+    def __init__(self, client: Any, model: str) -> None:
         self.client = client
         self.model = model
 
@@ -85,7 +87,7 @@ Fix the C++ code to produce identical output."""
             model=self.model, messages=messages, reasoning_effort=reasoning_effort, temperature=0.1
         )
 
-        refined_code = response.choices[0].message.content
+        refined_code = response.choices[0].message.content or ""
         refined_code = refined_code.replace("```cpp", "").replace("```", "").strip()
 
         logger.info(f"Refined C++ code ({len(refined_code)} characters)")

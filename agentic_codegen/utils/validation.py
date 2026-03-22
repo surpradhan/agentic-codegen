@@ -159,7 +159,7 @@ class CodeValidator:
 
     def _count_ast_nodes(self, tree: ast.AST) -> Dict[str, int]:  # noqa: C901
         """Count different types of AST nodes."""
-        counts = {}
+        counts: Dict[str, int] = {}
 
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef):

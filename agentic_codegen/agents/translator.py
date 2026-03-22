@@ -4,7 +4,7 @@ Translator Agent - Converts Python code to C++.
 Uses LLM to generate initial C++ translation with context from analysis.
 """
 
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from ..utils.logger import setup_logger
 from ..utils.system_info import get_system_info
@@ -15,7 +15,7 @@ logger = setup_logger(__name__)
 class TranslatorAgent:
     """Agent responsible for translating Python code to C++."""
 
-    def __init__(self, client, model: str):
+    def __init__(self, client: Any, model: str) -> None:
         self.client = client
         self.model = model
         self.system_info = get_system_info()
@@ -184,7 +184,7 @@ CONVERSION HINTS:
 
         # Remove common prefixes/suffixes
         lines = cpp_code.strip().split("\n")
-        cleaned_lines = []
+        cleaned_lines: List[str] = []
 
         for line in lines:
             line = line.rstrip()

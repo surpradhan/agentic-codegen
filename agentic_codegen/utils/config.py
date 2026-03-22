@@ -59,7 +59,7 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     return config
 
 
-def get_llm_client(config: Dict[str, Any]):
+def get_llm_client(config: Dict[str, Any]) -> Any:
     """
     Get LLM client based on configuration.
 

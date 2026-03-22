@@ -51,7 +51,7 @@ class CodeGenerator:
         python_code: str,
         target_language: str = "cpp",
         optimization_level: int = 1,
-        input_file: str = None,
+        input_file: Optional[str] = None,
     ) -> Tuple[str, Dict[str, Any]]:
         """
         Convert Python code to the target language.
@@ -192,16 +192,16 @@ class CodeGenerator:
             raise FileNotFoundError(f"Input directory does not exist: {input_dir}")
 
         # Collect all files to process
-        files_to_process = []
+        files_to_process: List[str] = []
         if recursive:
             for root, dirs, files in os.walk(input_dir):
                 for file in files:
                     if Path(file).match(pattern):
                         files_to_process.append(os.path.join(root, file))
         else:
-            for file in input_path.glob(pattern):
-                if file.is_file():
-                    files_to_process.append(str(file))
+            for file_path in input_path.glob(pattern):
+                if file_path.is_file():
+                    files_to_process.append(str(file_path))
 
         if not files_to_process:
             logger.warning(f"No files matching pattern '{pattern}' found in {input_dir}")
@@ -214,7 +214,7 @@ class CodeGenerator:
         output_path.mkdir(parents=True, exist_ok=True)
 
         # Prepare conversion tasks
-        conversion_tasks = []
+        conversion_tasks: List[Tuple[str, str]] = []
         for input_file in files_to_process:
             # Calculate relative path for output
             rel_path = os.path.relpath(input_file, input_dir)
@@ -227,7 +227,7 @@ class CodeGenerator:
             conversion_tasks.append((input_file, str(output_file)))
 
         # Process files in parallel
-        results = []
+        results: List[Dict[str, Any]] = []
         total_files = len(conversion_tasks)
 
         # Determine number of workers
@@ -254,7 +254,7 @@ class CodeGenerator:
             # Collect results as they complete
             completed_count = 0
             for future in concurrent.futures.as_completed(future_to_file):
-                input_file, output_file = future_to_file[future]
+                cur_in, cur_out = future_to_file[future]
                 completed_count += 1
 
                 try:
@@ -262,15 +262,15 @@ class CodeGenerator:
                     results.append(result)
                     status = "✓" if result.get("success", False) else "✗"
                     logger.info(
-                        f"[{completed_count}/{total_files}] {status} {os.path.basename(input_file)}"
+                        f"[{completed_count}/{total_files}] {status} {os.path.basename(cur_in)}"
                     )
 
                 except Exception as e:
-                    logger.error(f"Failed to process {input_file}: {e}")
+                    logger.error(f"Failed to process {cur_in}: {e}")
                     results.append(
                         {
-                            "input_path": input_file,
-                            "output_path": output_file,
+                            "input_path": cur_in,
+                            "output_path": cur_out,
                             "success": False,
                             "error": str(e),
                         }
@@ -467,7 +467,7 @@ Examples:
     return parser
 
 
-def main():  # noqa: C901
+def main() -> None:  # noqa: C901
     """Main entry point for command-line interface."""
     parser = create_argument_parser()
     args = parser.parse_args()
@@ -492,19 +492,19 @@ def main():  # noqa: C901
         elif args.benchmark:
             # Run benchmark
             python_code = read_file(args.benchmark)
-            results = generator.benchmark(python_code)
+            bench_results: Dict[str, Any] = generator.benchmark(python_code)
 
             if args.json:
-                print(json.dumps(results, indent=2))
+                print(json.dumps(bench_results, indent=2))
             else:
                 print("Benchmark Results:")
-                print(f"Python Time: {results.get('python_time', 'N/A')}")
-                print(f"C++ Time: {results.get('cpp_time', 'N/A')}")
-                print(f"Speedup: {results.get('speedup', 'N/A')}")
+                print(f"Python Time: {bench_results.get('python_time', 'N/A')}")
+                print(f"C++ Time: {bench_results.get('cpp_time', 'N/A')}")
+                print(f"Speedup: {bench_results.get('speedup', 'N/A')}")
 
         elif args.input_dir:
             # Batch convert directory
-            results = generator.convert_directory(
+            dir_results: List[Dict[str, Any]] = generator.convert_directory(
                 input_dir=args.input_dir,
                 output_dir=args.output_dir,
                 target_language=args.target,
@@ -514,16 +514,16 @@ def main():  # noqa: C901
             )
 
             if args.json:
-                print(json.dumps(results, indent=2))
+                print(json.dumps(dir_results, indent=2))
             else:
-                print(f"Successfully converted {len(results)} files")
-                for result in results:
-                    status = "✓" if result.get("success") else "✗"
-                    print(f"{status} {result.get('output_path', 'unknown')}")
+                print(f"Successfully converted {len(dir_results)} files")
+                for dir_result in dir_results:
+                    status = "✓" if dir_result.get("success") else "✗"
+                    print(f"{status} {dir_result.get('output_path', 'unknown')}")
 
         else:
             # Convert single file
-            result = generator.convert_file(
+            file_result: Dict[str, Any] = generator.convert_file(
                 input_path=args.input,
                 output_path=args.output,
                 target_language=args.target,
@@ -531,12 +531,12 @@ def main():  # noqa: C901
             )
 
             if args.json:
-                print(json.dumps(result, indent=2))
+                print(json.dumps(file_result, indent=2))
             else:
-                status = "✓ Success" if result.get("success") else "✗ Failed"
+                status = "✓ Success" if file_result.get("success") else "✗ Failed"
                 print(f"Conversion {status}")
-                print(f"Output: {result.get('output_path', 'unknown')}")
-                print(f"Verification: {result.get('verification_result', 'unknown')}")
+                print(f"Output: {file_result.get('output_path', 'unknown')}")
+                print(f"Verification: {file_result.get('verification_result', 'unknown')}")
 
     except Exception as e:
         logger.error(f"Error: {e}")

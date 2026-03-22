@@ -4,7 +4,7 @@ Multi-Language Translator Agent - Converts Python to multiple target languages.
 Supports C++, Rust, Go, Julia, and Swift with language-specific optimizations.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from ..utils.logger import setup_logger
 from ..utils.system_info import get_system_info
@@ -17,7 +17,7 @@ class MultiLangTranslatorAgent:
     Multi-language translation agent supporting C++, Rust, Go, Julia, and Swift.
     """
 
-    def __init__(self, client, model: str):
+    def __init__(self, client: Any, model: str) -> None:
         self.client = client
         self.model = model
         self.system_info = get_system_info()
@@ -235,9 +235,9 @@ SWIFT SPECIFIC:
 
     def _generate_conversion_hints(  # noqa: C901
         self, analysis: Dict[str, Any], target_lang: str
-    ) -> list:
+    ) -> List[str]:
         """Generate language-specific conversion hints."""
-        hints = []
+        hints: List[str] = []
 
         # General hints
         if analysis.get("has_recursion"):
@@ -299,7 +299,7 @@ SWIFT SPECIFIC:
 
         # Remove common prefixes and clean up
         lines = code.strip().split("\n")
-        cleaned_lines = []
+        cleaned_lines: List[str] = []
 
         for line in lines:
             line = line.rstrip()
@@ -339,7 +339,7 @@ print("Translation failed - please check input code")""",
         logger.warning(f"Using fallback code for {target_lang}")
         return fallback_templates.get(target_lang, "# Translation failed")
 
-    def get_supported_languages(self) -> list:
+    def get_supported_languages(self) -> List[str]:
         """Get list of supported target languages."""
         return list(self.language_configs.keys())
 

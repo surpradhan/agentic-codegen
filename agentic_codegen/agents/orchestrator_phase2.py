@@ -9,7 +9,7 @@ Combines all Phase 2 enhancements:
 """
 
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 from uuid import uuid4
 
 from agentic_codegen.async_utils import AsyncLLMRouter
@@ -262,7 +262,7 @@ class Phase2IntegratedOrchestrator:
             cached = self.operation_cache.get("translate", code=python_code)
             if cached:
                 logger.info("Translation cache hit")
-                return cached
+                return str(cached)
 
         # Simulate translation
         translated = f"// Translated from Python\n{python_code}"
@@ -278,7 +278,6 @@ class Phase2IntegratedOrchestrator:
                 step_type="translate",
                 step_number=2,
                 input_code=python_code,
-                output_code=translated,
             )
 
         return translated
@@ -303,7 +302,6 @@ class Phase2IntegratedOrchestrator:
                 step_type="optimize",
                 step_number=3,
                 input_code=code,
-                output_code=optimized,
             )
 
         return optimized
@@ -361,7 +359,7 @@ class Phase2IntegratedOrchestrator:
 
         return current_code
 
-    def _metric_timer(self, metric_name: str):
+    def _metric_timer(self, metric_name: str) -> Any:
         """Context manager for timing metrics.
 
         Args:
@@ -377,7 +375,7 @@ class Phase2IntegratedOrchestrator:
             from contextlib import contextmanager
 
             @contextmanager
-            def noop():
+            def noop() -> Iterator[None]:
                 yield
 
             return noop()
@@ -398,7 +396,7 @@ class Phase2IntegratedOrchestrator:
         return False  # Simplified
 
     @staticmethod
-    def _extract_imports(code: str) -> list:
+    def _extract_imports(code: str) -> List[str]:
         """Extract import statements."""
         imports = []
         for line in code.split("\n"):

@@ -7,7 +7,7 @@ import shutil
 from datetime import datetime
 from glob import glob
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 
 from .logger import get_logger
 
@@ -66,8 +66,8 @@ def batch_process_files(
     output_dir: str,
     pattern: str = "*.py",
     recursive: bool = True,
-    converter: Callable = None,
-    **kwargs,
+    converter: Optional[Callable[..., Any]] = None,
+    **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     """
     Process multiple files in batch.
@@ -104,9 +104,9 @@ def batch_process_files(
 
     logger.info(f"Found {len(file_paths)} files matching {pattern}")
 
-    for file_path in file_paths:
+    for file_path_str in file_paths:
         try:
-            file_path = Path(file_path)
+            file_path = Path(file_path_str)
             relative_path = file_path.relative_to(input_path)
 
             # Generate output path
@@ -117,7 +117,7 @@ def batch_process_files(
             content = read_file(str(file_path))
 
             # Convert using provided function
-            if converter:
+            if converter is not None:
                 result = converter(
                     input_path=str(file_path), output_path=str(output_file), **kwargs
                 )
@@ -152,7 +152,7 @@ def get_project_structure(root_dir: str, max_depth: int = 3) -> Dict[str, Any]:
         if current_depth > max_depth:
             return {"type": "directory", "truncated": True}
 
-        items = {}
+        items: Dict[str, Any] = {}
         try:
             for item in sorted(path.iterdir()):
                 if item.is_file():

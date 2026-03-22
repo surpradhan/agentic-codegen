@@ -95,7 +95,7 @@ class CollaborativeWorkspaceManager:
             f"Collaborative workspace manager initialized with {len(self.workspaces)} workspaces"
         )
 
-    def _load_workspaces(self):
+    def _load_workspaces(self) -> None:
         """Load workspaces from disk."""
         for workspace_file in self.workspace_dir.glob("*.json"):
             try:
@@ -124,7 +124,7 @@ class CollaborativeWorkspaceManager:
             except Exception as e:
                 logger.error(f"Failed to load workspace {workspace_file}: {e}")
 
-    def _save_workspace(self, workspace: Workspace):
+    def _save_workspace(self, workspace: Workspace) -> None:
         """Save workspace to disk."""
         try:
             workspace_file = self.workspace_dir / f"{workspace.workspace_id}.json"
@@ -241,7 +241,7 @@ class CollaborativeWorkspaceManager:
         description: str,
         python_code: str,
         target_languages: List[str],
-        tags: List[str] = None,
+        tags: Optional[List[str]] = None,
         is_public: bool = False,
     ) -> Optional[str]:
         """
@@ -445,7 +445,7 @@ class CollaborativeWorkspaceManager:
         pending_reviews = len([r for r in workspace.reviews if r.status == "pending"])
 
         # Language usage
-        language_usage = {}
+        language_usage: Dict[str, int] = {}
         for code in workspace.shared_codes:
             for lang in code.target_languages:
                 language_usage[lang] = language_usage.get(lang, 0) + 1
@@ -496,7 +496,11 @@ class CollaborativeWorkspaceManager:
         return user_workspaces
 
     def search_shared_code(
-        self, workspace_id: str, query: str, tags: List[str] = None, languages: List[str] = None
+        self,
+        workspace_id: str,
+        query: str,
+        tags: Optional[List[str]] = None,
+        languages: Optional[List[str]] = None,
     ) -> List[SharedCode]:
         """
         Search shared code in a workspace.

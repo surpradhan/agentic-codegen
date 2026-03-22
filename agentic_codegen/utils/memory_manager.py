@@ -7,6 +7,7 @@ import os
 import tempfile
 import time
 from pathlib import Path
+from typing import Dict, List, Tuple
 
 import psutil
 
@@ -32,7 +33,7 @@ class MemoryManager:
         self.last_cleanup = time.time()
 
         # Memory usage history for monitoring
-        self.memory_history = []
+        self.memory_history: List[Tuple[float, float]] = []
         self.max_history_size = 100
 
         logger.info(
@@ -77,12 +78,12 @@ class MemoryManager:
         """Get current memory usage in MB."""
         try:
             memory_bytes = self.process.memory_info().rss
-            return memory_bytes / (1024 * 1024)
+            return float(memory_bytes) / (1024 * 1024)
         except Exception as e:
             logger.error(f"Failed to get memory usage: {e}")
             return 0.0
 
-    def force_cleanup(self):
+    def force_cleanup(self) -> None:
         """Force immediate cleanup operations."""
         logger.info("Performing forced memory cleanup")
 
@@ -100,7 +101,7 @@ class MemoryManager:
         after_memory = self.get_memory_usage_mb()
         logger.info(f"Memory after cleanup: {after_memory:.1f}MB")
 
-    def periodic_cleanup(self):
+    def periodic_cleanup(self) -> None:
         """Perform periodic cleanup operations."""
         logger.debug("Performing periodic cleanup")
 
@@ -110,13 +111,13 @@ class MemoryManager:
         # Clean up old temp files
         self.cleanup_temp_files(max_age_hours=1)
 
-    def _clear_agent_caches(self):
+    def _clear_agent_caches(self) -> None:
         """Clear any cached data in agents."""
         # This would be implemented when agents have caching
         # For now, it's a placeholder
         pass
 
-    def cleanup_temp_files(self, max_age_hours: int = 24):
+    def cleanup_temp_files(self, max_age_hours: int = 24) -> None:
         """Clean up temporary files older than specified hours."""
         try:
             temp_dir = Path(tempfile.gettempdir())
@@ -141,7 +142,7 @@ class MemoryManager:
         except Exception as e:
             logger.error(f"Temp file cleanup failed: {e}")
 
-    def get_memory_stats(self) -> dict:
+    def get_memory_stats(self) -> Dict[str, float]:
         """Get detailed memory statistics."""
         try:
             mem_info = self.process.memory_info()
@@ -159,7 +160,7 @@ class MemoryManager:
             logger.error(f"Failed to get memory stats: {e}")
             return {}
 
-    def get_memory_trend(self) -> dict:
+    def get_memory_trend(self) -> Dict[str, object]:
         """Analyze memory usage trend."""
         if len(self.memory_history) < 2:
             return {"trend": "insufficient_data"}
@@ -199,7 +200,7 @@ class TempFileManager:
 
     def __init__(self, prefix: str = "agentic_codegen"):
         self.prefix = prefix
-        self.temp_files = []
+        self.temp_files: List[str] = []
         self.max_temp_files = 100
 
     def create_temp_file(self, suffix: str = "", content: str = "") -> str:
@@ -234,7 +235,7 @@ class TempFileManager:
             logger.error(f"Failed to create temp file: {e}")
             raise
 
-    def cleanup_old_files(self, keep_recent: int = 20):
+    def cleanup_old_files(self, keep_recent: int = 20) -> None:
         """Clean up old temporary files, keeping the most recent ones."""
         try:
             # Sort by modification time (newest first)
@@ -265,7 +266,7 @@ class TempFileManager:
         except Exception as e:
             logger.error(f"Temp file cleanup failed: {e}")
 
-    def cleanup_all(self):
+    def cleanup_all(self) -> None:
         """Clean up all tracked temporary files."""
         deleted_count = 0
         for file_path in self.temp_files:

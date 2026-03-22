@@ -75,7 +75,7 @@ def retry(
     exceptions: Tuple[Type[Exception], ...] = (Exception,),
     on_retry: Optional[Callable[[int, Exception], None]] = None,
     on_failure: Optional[Callable[[Exception], None]] = None,
-) -> Callable:
+) -> Callable[..., Any]:
     """
     Decorator for retrying functions with exponential backoff.
 
@@ -110,7 +110,7 @@ def retry(
         exceptions=exceptions,
     )
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             last_exception = None
@@ -183,7 +183,7 @@ class CircuitBreaker:
         self.last_failure_time: Optional[float] = None
         self.is_open = False
 
-    def call(self, func: Callable, *args: Any, **kwargs: Any) -> Any:
+    def call(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """
         Execute function through circuit breaker.
 
@@ -242,10 +242,10 @@ class CircuitBreaker:
 
 
 def retry_with_fallback(
-    fallback_func: Callable,
+    fallback_func: Callable[..., Any],
     max_attempts: int = 2,
     exceptions: Tuple[Type[Exception], ...] = (Exception,),
-) -> Callable:
+) -> Callable[..., Any]:
     """
     Decorator for retrying with a fallback function.
 
@@ -263,7 +263,7 @@ def retry_with_fallback(
             return client.chat.completions.create(...)
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             # Try primary function
@@ -288,25 +288,27 @@ def retry_with_fallback(
 # Convenience functions for common retry patterns
 
 
-def retry_on_api_error(func: Callable) -> Callable:
+def retry_on_api_error(func: Callable[..., Any]) -> Callable[..., Any]:
     """Retry on API errors with exponential backoff."""
     from .exceptions import APIError, TimeoutError
 
-    return retry(
+    result: Callable[..., Any] = retry(
         max_attempts=3,
         initial_delay=1.0,
         backoff_factor=2.0,
         exceptions=(APIError, TimeoutError),
     )(func)
+    return result
 
 
-def retry_on_transient_error(func: Callable) -> Callable:
+def retry_on_transient_error(func: Callable[..., Any]) -> Callable[..., Any]:
     """Retry on any retryable error."""
     from .exceptions import RETRYABLE_EXCEPTIONS
 
-    return retry(
+    result: Callable[..., Any] = retry(
         max_attempts=3,
         initial_delay=1.0,
         backoff_factor=2.0,
         exceptions=RETRYABLE_EXCEPTIONS,
     )(func)
+    return result

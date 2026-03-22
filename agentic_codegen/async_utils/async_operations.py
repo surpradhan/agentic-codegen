@@ -3,9 +3,9 @@
 import asyncio
 import tempfile
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Any, Coroutine, List, Optional, Tuple
 
-import aiofiles
+import aiofiles  # type: ignore[import-untyped]
 
 
 async def async_read_file(file_path: str) -> str:
@@ -19,7 +19,7 @@ async def async_read_file(file_path: str) -> str:
     """
     async with aiofiles.open(file_path, mode="r", encoding="utf-8") as f:
         contents = await f.read()
-    return contents
+    return str(contents)
 
 
 async def async_write_file(file_path: str, contents: str) -> None:
@@ -89,7 +89,7 @@ async def async_execute_code(
             await process.wait()
             return 124, "", f"Execution timeout after {timeout_seconds}s"
 
-        return exit_code, stdout.decode("utf-8"), stderr.decode("utf-8")
+        return exit_code or 0, stdout.decode("utf-8"), stderr.decode("utf-8")
 
     finally:
         # Cleanup temp file
@@ -141,7 +141,7 @@ async def async_compile_cpp(
         Path(output_file).unlink(missing_ok=True)
 
 
-async def async_gather_operations(*coros):
+async def async_gather_operations(*coros: Coroutine[Any, Any, Any]) -> List[Any]:
     """Execute multiple async operations concurrently.
 
     Args:

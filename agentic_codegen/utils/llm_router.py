@@ -9,7 +9,7 @@ import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from .exceptions import APIError, ModelError
 from .exceptions import TimeoutError as AgentTimeoutError
@@ -193,14 +193,14 @@ class GroqProvider(LLMProvider):
         try:
             response = self.client.chat.completions.create(
                 model=model,
-                messages=messages,
+                messages=cast(Any, messages),
                 temperature=temperature,
                 max_tokens=max_tokens or 4096,
                 timeout=timeout,
             )
             latency = time.time() - start_time
             self.stats.record_success(latency)
-            return response.choices[0].message.content
+            return response.choices[0].message.content or ""
 
         except Exception as e:
             error_msg = str(e)
@@ -269,14 +269,14 @@ class OpenAIProvider(LLMProvider):
         try:
             response = self.client.chat.completions.create(
                 model=model,
-                messages=messages,
+                messages=cast(Any, messages),
                 temperature=temperature,
                 max_tokens=max_tokens or 4096,
                 timeout=timeout,
             )
             latency = time.time() - start_time
             self.stats.record_success(latency)
-            return response.choices[0].message.content
+            return response.choices[0].message.content or ""
 
         except Exception as e:
             error_msg = str(e)
@@ -347,12 +347,13 @@ class AnthropicProvider(LLMProvider):
                 model=model,
                 max_tokens=max_tokens or 4096,
                 temperature=temperature,
-                messages=messages,
+                messages=cast(Any, messages),
                 timeout=timeout,
             )
             latency = time.time() - start_time
             self.stats.record_success(latency)
-            return response.content[0].text
+            content = response.content[0]
+            return content.text if hasattr(content, "text") else ""
 
         except Exception as e:
             error_msg = str(e)

@@ -1,7 +1,7 @@
 """Async LLM Router for multi-provider support."""
 
 import asyncio
-from typing import Any, Dict
+from typing import Any, Dict, cast
 
 from agentic_codegen.types.agent_types import AgentMessages
 
@@ -61,7 +61,7 @@ class AsyncGroqProvider(AsyncLLMProvider):
             response = await asyncio.wait_for(
                 self.client.chat.completions.create(
                     model=model,
-                    messages=messages,
+                    messages=cast(Any, messages),
                     temperature=temperature,
                     max_tokens=max_tokens,
                 ),
@@ -103,7 +103,7 @@ class AsyncOpenAIProvider(AsyncLLMProvider):
             response = await asyncio.wait_for(
                 self.client.chat.completions.create(
                     model=model,
-                    messages=messages,
+                    messages=cast(Any, messages),
                     temperature=temperature,
                     max_tokens=max_tokens,
                 ),
@@ -147,11 +147,14 @@ class AsyncAnthropicProvider(AsyncLLMProvider):
                     model=model,
                     max_tokens=max_tokens,
                     temperature=temperature,
-                    messages=messages,
+                    messages=cast(Any, messages),
                 ),
                 timeout=timeout,
             )
-            return response.content[0].text if response.content else ""
+            if response.content:
+                content = response.content[0]
+                return content.text if hasattr(content, "text") else ""
+            return ""
         except asyncio.TimeoutError:
             raise TimeoutError(f"Anthropic request timeout after {timeout}s")
         except Exception as e:

@@ -37,7 +37,7 @@ class AgentStep:
             return 0.0
         return self.end_time - self.start_time
 
-    def complete(self, success: bool = True, error: str = None, **kwargs):
+    def complete(self, success: bool = True, error: Optional[str] = None, **kwargs: Any) -> None:
         """Mark the step as completed."""
         self.end_time = time.time()
         self.success = success
@@ -100,7 +100,7 @@ class RunHistoryManager:
         self._load_history()
         logger.info(f"Run history manager initialized with {len(self.runs)} historical runs")
 
-    def _load_history(self):
+    def _load_history(self) -> None:
         """Load run history from file."""
         if self.history_file.exists():
             try:
@@ -133,7 +133,7 @@ class RunHistoryManager:
         else:
             logger.info("No existing history file found, starting fresh")
 
-    def _save_history(self):
+    def _save_history(self) -> None:
         """Save run history to file."""
         try:
             # Keep only the most recent runs
@@ -182,7 +182,7 @@ class RunHistoryManager:
         logger.info(f"Started new conversion run {run_id} for {input_file}")
         return run_id
 
-    def start_agent_step(self, agent_name: str, step_type: str, **kwargs) -> AgentStep:
+    def start_agent_step(self, agent_name: str, step_type: str, **kwargs: Any) -> AgentStep:
         """
         Start a new agent step in the current run.
 
@@ -207,7 +207,9 @@ class RunHistoryManager:
         logger.debug(f"Started agent step: {agent_name} - {step_type}")
         return step
 
-    def complete_agent_step(self, success: bool = True, error: str = None, **kwargs):
+    def complete_agent_step(
+        self, success: bool = True, error: Optional[str] = None, **kwargs: Any
+    ) -> None:
         """
         Complete the current agent step.
 
@@ -224,7 +226,13 @@ class RunHistoryManager:
                 f"({'success' if success else 'failed'})"
             )
 
-    def complete_run(self, output_file: str, success: bool, error_summary: str = None, **metadata):
+    def complete_run(
+        self,
+        output_file: str,
+        success: bool,
+        error_summary: Optional[str] = None,
+        **metadata: Any,
+    ) -> None:
         """
         Complete the current conversion run.
 
@@ -309,7 +317,7 @@ class RunHistoryManager:
         avg_duration = sum(durations) / len(durations) if durations else 0.0
 
         # Most used target language
-        languages = {}
+        languages: Dict[str, int] = {}
         for run in recent_runs:
             languages[run.target_language] = languages.get(run.target_language, 0) + 1
         most_used_language = (
@@ -317,7 +325,7 @@ class RunHistoryManager:
         )
 
         # Error summary
-        errors = {}
+        errors: Dict[str, int] = {}
         for run in recent_runs:
             if run.error_summary:
                 errors[run.error_summary] = errors.get(run.error_summary, 0) + 1
@@ -347,7 +355,7 @@ class RunHistoryManager:
                 return run
         return None
 
-    def delete_old_runs(self, days_to_keep: int = 30):
+    def delete_old_runs(self, days_to_keep: int = 30) -> None:
         """
         Delete runs older than the specified number of days.
 
@@ -363,7 +371,7 @@ class RunHistoryManager:
             logger.info(f"Deleted {deleted_count} old runs (keeping {days_to_keep} days)")
             self._save_history()
 
-    def export_runs(self, output_file: str, format: str = "json"):
+    def export_runs(self, output_file: str, format: str = "json") -> None:
         """
         Export run history to a file.
 

@@ -3,7 +3,7 @@ Web interface for the Agentic Code Generator using Gradio.
 """
 
 import time
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import gradio as gr
 
@@ -13,6 +13,9 @@ from ..utils.logger import get_logger
 from ..utils.run_history import get_run_history_manager
 
 logger = get_logger(__name__)
+
+# Module-level generator instance, initialized by launch_web_interface
+generator: Optional[CodeGenerator] = None
 
 
 def create_interface(generator: CodeGenerator) -> gr.Blocks:
@@ -469,6 +472,7 @@ def convert_code(python_code: str) -> Tuple[str, str, str]:
     """
     try:
         logger.info("Starting web conversion request")
+        assert generator is not None, "Generator not initialized"
 
         # Generate code
         cpp_code, metadata = generator.convert(python_code)
@@ -505,6 +509,7 @@ def batch_convert(input_dir: str, output_dir: str, pattern: str, recursive: bool
     try:
         if not input_dir or not output_dir:
             return "❌ Please specify both input and output directories"
+        assert generator is not None, "Generator not initialized"
 
         results = generator.convert_directory(
             input_dir=input_dir, output_dir=output_dir, pattern=pattern, recursive=recursive
@@ -537,6 +542,7 @@ def batch_convert(input_dir: str, output_dir: str, pattern: str, recursive: bool
 def run_benchmark(python_code: str) -> str:  # noqa: C901
     """Handle benchmarking requests."""
     try:
+        assert generator is not None, "Generator not initialized"
         results = generator.benchmark(python_code)
 
         # Check for errors in results
@@ -654,7 +660,7 @@ print(f"Pi approximation: {pi_approx:.10f}")
 print(f"Execution time: {end_time - start_time:.4f} seconds")'''
 
 
-def update_run_selector() -> List[str]:
+def update_run_selector() -> Any:
     """Update the run selector with available runs."""
     try:
         history_manager = get_run_history_manager()
@@ -677,7 +683,7 @@ def update_run_selector() -> List[str]:
         return gr.Dropdown(choices=[])
 
 
-def get_flow_visualization_html(run_data: Dict = None) -> str:
+def get_flow_visualization_html(run_data: Optional[Dict[str, Any]] = None) -> str:
     """Generate HTML for interactive agent flow visualization."""
     if not run_data:
         return """
@@ -832,7 +838,7 @@ def get_flow_visualization_html(run_data: Dict = None) -> str:
     return html
 
 
-def get_timeline_visualization_html(run_data: Dict = None) -> str:
+def get_timeline_visualization_html(run_data: Optional[Dict[str, Any]] = None) -> str:
     """Generate HTML for performance timeline visualization."""
     if not run_data:
         return """
@@ -925,7 +931,7 @@ def get_timeline_visualization_html(run_data: Dict = None) -> str:
     return html
 
 
-def visualize_agent_flow(selected_run: str) -> Tuple[Dict, str, List]:
+def visualize_agent_flow(selected_run: str) -> Tuple[Dict[str, Any], str, List[Any]]:
     """Visualize the agent flow for a selected run."""
     try:
         if not selected_run:
@@ -989,7 +995,7 @@ def visualize_agent_flow(selected_run: str) -> Tuple[Dict, str, List]:
         return {"error": str(e)}, get_flow_visualization_html(), []
 
 
-def refresh_history(period: str, filter_type: str) -> Tuple[List, Dict]:
+def refresh_history(period: str, filter_type: str) -> Tuple[List[Any], Dict[str, Any]]:
     """Refresh the historical runs data."""
     try:
         history_manager = get_run_history_manager()
@@ -1039,7 +1045,7 @@ def refresh_history(period: str, filter_type: str) -> Tuple[List, Dict]:
         return [], {"error": str(e)}
 
 
-def get_run_details(selected_rows: List) -> Dict:
+def get_run_details(selected_rows: List[Any]) -> Dict[str, Any]:
     """Get detailed information for a selected run."""
     try:
         if not selected_rows:
@@ -1098,7 +1104,7 @@ Next steps:
         return f"❌ Failed to create workspace: {str(e)}"
 
 
-def refresh_user_workspaces() -> List[List]:
+def refresh_user_workspaces() -> List[List[Any]]:
     """Refresh the list of user workspaces."""
     try:
         workspace_manager = get_workspace_manager()
@@ -1220,7 +1226,7 @@ Reviewers will be notified and can:
         return f"❌ Failed to request review: {str(e)}"
 
 
-def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict, str]:  # noqa: C901
+def generate_workspace_analytics(workspace_id: str) -> Tuple[Dict[str, Any], str]:  # noqa: C901
     """Generate workspace analytics and visualizations."""
     try:
         if not workspace_id:
@@ -1358,7 +1364,7 @@ def get_team_analytics_html() -> str:
 
 
 def launch_web_interface(
-    generator_instance: CodeGenerator, share: bool = False, port: int = None
+    generator_instance: CodeGenerator, share: bool = False, port: Optional[int] = None
 ) -> None:
     """
     Launch the web interface.

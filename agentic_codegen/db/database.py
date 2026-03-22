@@ -21,8 +21,10 @@ class Database:
         Args:
             database_url: PostgreSQL connection string. Defaults to env var.
         """
-        self.database_url = database_url or os.getenv(
-            "DATABASE_URL", "postgresql://localhost/agentic_codegen"
+        self.database_url: str = (
+            database_url
+            if database_url is not None
+            else os.getenv("DATABASE_URL", "postgresql://localhost/agentic_codegen")
         )
         engine_kwargs: dict[str, Any] = {
             "echo": False,
@@ -59,7 +61,7 @@ class Database:
         self,
         input_code: str,
         target_language: str,
-        metadata: Optional[dict] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> str:
         """Create a new run record.
 
@@ -166,7 +168,7 @@ class Database:
         step_type: str,
         step_number: int,
         input_code: Optional[str] = None,
-        details: Optional[dict] = None,
+        details: Optional[dict[str, Any]] = None,
     ) -> int:
         """Create an agent step record.
 
@@ -259,7 +261,7 @@ class Database:
         metric_name: str,
         metric_value: float,
         unit: str = "ms",
-        details: Optional[dict] = None,
+        details: Optional[dict[str, Any]] = None,
     ) -> None:
         """Record a performance metric.
 
@@ -361,16 +363,20 @@ class AsyncDatabase:
         Args:
             database_url: Async PostgreSQL URL (postgresql+asyncpg://)
         """
-        self.database_url = database_url or os.getenv(
-            "ASYNC_DATABASE_URL",
-            "postgresql+asyncpg://localhost/agentic_codegen",
+        self.database_url: str = (
+            database_url
+            if database_url is not None
+            else os.getenv(
+                "ASYNC_DATABASE_URL",
+                "postgresql+asyncpg://localhost/agentic_codegen",
+            )
         )
         self.engine = create_async_engine(
             self.database_url,
             echo=False,
             pool_pre_ping=True,
         )
-        self.AsyncSessionLocal = sessionmaker(
+        self.AsyncSessionLocal: Any = sessionmaker(  # type: ignore[call-overload]
             bind=self.engine,
             class_=AsyncSession,
             expire_on_commit=False,
@@ -383,7 +389,7 @@ class AsyncDatabase:
 
     async def get_session(self) -> AsyncSession:
         """Get an async database session."""
-        return self.AsyncSessionLocal()
+        return self.AsyncSessionLocal()  # type: ignore[no-any-return]
 
     async def close(self) -> None:
         """Close async database connections."""

@@ -67,7 +67,7 @@ class SecurityValidator:
         r"os\.Open",
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize security validator."""
         self.python_patterns = [
             re.compile(p, re.IGNORECASE) for p in self.PYTHON_DANGEROUS_PATTERNS

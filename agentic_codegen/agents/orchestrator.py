@@ -9,9 +9,10 @@ This is the main agent that manages the workflow:
 """
 
 import time
-from typing import Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..languages import CppHandler, GoHandler, RustHandler
+from ..languages.base_handler import TargetLanguageHandler
 from ..utils.executor import run_python_code
 from ..utils.logger import setup_logger
 from ..utils.model_fallback import ModelFallbackStrategy
@@ -33,7 +34,9 @@ class OrchestratorAgent:
     with iterative refinement and error handling.
     """
 
-    def __init__(self, client, model: str, max_iterations: int = 3, target_language: str = "cpp"):
+    def __init__(
+        self, client: Any, model: str, max_iterations: int = 3, target_language: str = "cpp"
+    ) -> None:
         """
         Initialize the orchestrator with all agent instances.
 
@@ -56,6 +59,7 @@ class OrchestratorAgent:
             "go": GoHandler(),
         }
 
+        self.language_handler: TargetLanguageHandler
         if target_language.lower() not in language_handlers:
             logger.warning(f"Unknown language {target_language}, defaulting to C++")
             self.language_handler = CppHandler()
@@ -79,7 +83,7 @@ class OrchestratorAgent:
         logger.info(f"Fallback strategy: {self.fallback_strategy.fallback_order}")
 
     def generate_code(  # noqa: C901
-        self, python_code: str, input_file: str = None
+        self, python_code: str, input_file: Optional[str] = None
     ) -> Tuple[str, str, str]:
         """
         Main orchestration method for code generation.
@@ -161,7 +165,7 @@ class OrchestratorAgent:
                             "RefinerAgent", "refinement", model_used=self.model
                         )
                         generated_code = self.refiner.refine(
-                            generated_code,
+                            generated_code or "",
                             python_code,
                             verification_result,
                             python_output,
@@ -250,7 +254,11 @@ class OrchestratorAgent:
                             "",
                             True,
                             total_duration=elapsed_time,
-                            agent_steps=len(history_manager.current_run.agent_steps),
+                            agent_steps=(
+                                len(history_manager.current_run.agent_steps)
+                                if history_manager.current_run
+                                else 0
+                            ),
                         )
                         return generated_code, verification_result, python_output
 
@@ -283,7 +291,7 @@ class OrchestratorAgent:
             history_manager.complete_run("", False, f"Orchestration failed: {e}")
             return "", f"Orchestration failed: {e}", ""
 
-    def batch_generate(self, python_files: list) -> list:
+    def batch_generate(self, python_files: List[Any]) -> List[Dict[str, Any]]:
         """
         Generate code for multiple Python files.
 
@@ -331,7 +339,7 @@ class OrchestratorAgent:
 
         return results
 
-    def get_agent_status(self) -> dict:
+    def get_agent_status(self) -> Dict[str, Any]:
         """Get status information about all agents."""
         return {
             "analyzer": "ready",

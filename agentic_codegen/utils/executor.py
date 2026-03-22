@@ -8,14 +8,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .logger import get_logger
 
 logger = get_logger(__name__)
 
 # Precompile timing regex patterns once
-_TIMING_PATTERNS: List[re.Pattern] = [
+_TIMING_PATTERNS: List[re.Pattern[str]] = [
     re.compile(r"Execution Time:\s*([0-9.]+)\s*seconds", re.IGNORECASE),
     re.compile(r"Time:\s*([0-9.]+)\s*s", re.IGNORECASE),
     re.compile(r"([0-9.]+)\s*seconds", re.IGNORECASE),
@@ -117,7 +117,7 @@ def compile_and_run_cpp(
         return False, error_msg
 
 
-def benchmark_code(python_code: str, cpp_code: str, iterations: int = 5) -> dict:
+def benchmark_code(python_code: str, cpp_code: str, iterations: int = 5) -> Dict[str, Any]:
     """
     Benchmark Python vs C++ code performance.
 
@@ -234,7 +234,7 @@ def compile_cpp_once(
         return False, ""
 
 
-def extract_timing_from_output(output: str) -> float:
+def extract_timing_from_output(output: str) -> Optional[float]:
     """Extract timing information from program output using precompiled patterns."""
     for pattern in _TIMING_PATTERNS:
         match = pattern.search(output)

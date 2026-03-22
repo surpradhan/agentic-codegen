@@ -1,7 +1,7 @@
 """SQLAlchemy models for database persistence."""
 
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -31,7 +31,7 @@ class Run(Base):
     duration_ms: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     tokens_used: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     cost_estimate: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    run_metadata: Mapped[dict] = mapped_column("metadata", JSON, default=dict)
+    run_metadata: Mapped[dict[str, Any]] = mapped_column("metadata", JSON, default=dict)
 
     # Relationships
     agent_steps: Mapped[list["AgentStep"]] = relationship(
@@ -66,7 +66,7 @@ class AgentStep(Base):
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     tokens_used: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -92,7 +92,7 @@ class PerformanceMetric(Base):
     metric_name: Mapped[str] = mapped_column(String(128))
     metric_value: Mapped[float] = mapped_column(Float)
     unit: Mapped[str] = mapped_column(String(32))  # ms, tokens, bytes, etc.
-    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
 
     # Relationships

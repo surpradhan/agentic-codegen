@@ -11,7 +11,7 @@ Each language handler encapsulates:
 
 import logging
 from abc import ABC, abstractmethod
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ class TargetLanguageHandler(ABC):
     and execution.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the language handler."""
         self.language_name: str = ""
         self.file_extension: str = ""
@@ -85,7 +85,7 @@ class TargetLanguageHandler(ABC):
     @abstractmethod
     def compile_and_execute(
         self, code: str, timeout: int = 30, test_input: Optional[str] = None
-    ) -> Dict:
+    ) -> Dict[str, Any]:
         """
         Compile and execute the generated code.
 
@@ -131,7 +131,7 @@ class TargetLanguageHandler(ABC):
         """
         pass
 
-    def benchmark(self, code: str, iterations: int = 5, timeout: int = 30) -> Dict:
+    def benchmark(self, code: str, iterations: int = 5, timeout: int = 30) -> Dict[str, Any]:
         """
         Benchmark the execution performance of generated code.
 

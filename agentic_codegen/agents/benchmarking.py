@@ -6,7 +6,7 @@ Compares Python vs C++ performance, analyzes bottlenecks, and provides optimizat
 
 import statistics
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, cast
 
 from ..utils.executor import compile_and_run_cpp, run_python_code
 from ..utils.logger import get_logger
@@ -17,7 +17,7 @@ logger = get_logger(__name__)
 class BenchmarkingAgent:
     """Agent responsible for performance benchmarking and analysis."""
 
-    def __init__(self, client, model: str):
+    def __init__(self, client: Any, model: str) -> None:
         self.client = client
         self.model = model
 
@@ -112,8 +112,10 @@ class BenchmarkingAgent:
             )
 
             # Calculate speedup
-            if results["cpp_time_avg"] > 0:
-                results["speedup"] = results["python_time_avg"] / results["cpp_time_avg"]
+            cpp_time_avg_val = cast(float, results["cpp_time_avg"])
+            python_time_avg_val = cast(float, results["python_time_avg"])
+            if cpp_time_avg_val > 0:
+                results["speedup"] = python_time_avg_val / cpp_time_avg_val
             else:
                 results["speedup"] = float("inf")
 
@@ -133,7 +135,7 @@ class BenchmarkingAgent:
 
         return results
 
-    def _extract_timing(self, output: str) -> float:
+    def _extract_timing(self, output: str) -> Optional[float]:
         """Extract execution time from program output."""
         import re
 
@@ -205,7 +207,7 @@ class BenchmarkingAgent:
         self, results: Dict[str, Any], analysis: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Analyze benchmark results and provide insights."""
-        analysis_result = {
+        analysis_result: Dict[str, Any] = {
             "performance_level": "unknown",
             "bottlenecks": [],
             "recommendations": [],
@@ -286,7 +288,7 @@ class BenchmarkingAgent:
         Returns:
             Comparison results
         """
-        comparison = {"implementations": [], "ranking": [], "insights": []}
+        comparison: Dict[str, Any] = {"implementations": [], "ranking": [], "insights": []}
 
         for impl in implementations:
             name = impl.get("name", "unknown")
