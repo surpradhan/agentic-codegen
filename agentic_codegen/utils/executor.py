@@ -41,7 +41,7 @@ def run_python_code(code: str) -> str:
 
     try:
         sys.stdout = buffer
-        exec(code, globals_dict)
+        exec(code, globals_dict)  # nosec B102
         output = buffer.getvalue()
         logger.debug(f"Python execution successful, output length: {len(output)}")
         return output

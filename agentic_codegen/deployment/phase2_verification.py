@@ -10,6 +10,7 @@ Verifies all Phase 2 components are working correctly:
 
 import asyncio
 import sys
+import tempfile
 from typing import Dict, Tuple
 
 from agentic_codegen.async_utils import AsyncLLMRouter, async_read_file, async_write_file
@@ -175,8 +176,10 @@ class Phase2Verification:
             # Test async file operations
             async def test_async_files() -> bool:
                 try:
-                    await async_write_file("/tmp/phase2_test.txt", "test content")
-                    content = await async_read_file("/tmp/phase2_test.txt")
+                    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as tmp:
+                        tmp_path = tmp.name
+                    await async_write_file(tmp_path, "test content")
+                    content = await async_read_file(tmp_path)
                     return content == "test content"
                 except Exception as e:
                     logger.error(f"Async file ops failed: {e}")

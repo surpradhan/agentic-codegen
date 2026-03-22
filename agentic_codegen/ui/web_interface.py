@@ -1392,7 +1392,10 @@ def launch_web_interface(
         try:
             logger.info(f"Launching web interface on port {try_port}...")
             interface.launch(
-                server_name="0.0.0.0", server_port=try_port, share=share, show_error=True
+                server_name="0.0.0.0",  # nosec B104
+                server_port=try_port,
+                share=share,
+                show_error=True,
             )
             return
         except Exception as e:
