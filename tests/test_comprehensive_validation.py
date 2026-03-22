@@ -16,6 +16,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -42,7 +43,15 @@ class TestAgenticCodeGenerator:
     @pytest.fixture
     def generator(self):
         """Create a code generator instance for testing."""
-        return CodeGenerator()
+        has_api_key = any(
+            os.environ.get(k) for k in ("GROQ_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY")
+        )
+        if has_api_key:
+            return CodeGenerator()
+        with patch(
+            "agentic_codegen.utils.config.get_llm_client", return_value=MagicMock()
+        ):
+            return CodeGenerator()
 
     @pytest.fixture
     def test_code_simple(self):
@@ -390,7 +399,7 @@ def broken_function(
 
         logger.info("✅ Error handling test passed")
 
-    def test_validation_system(self, generator):
+    def test_validation_system(self):
         """Test code validation and security features."""
         logger.info("🧪 Testing validation system...")
 
@@ -427,6 +436,7 @@ os.system("echo 'dangerous'")
 
         logger.info("✅ Validation system test passed")
 
+    @requires_llm
     def test_multi_language_support(self, generator):
         """Test multi-language translation foundation."""
         logger.info("🧪 Testing multi-language support foundation...")
