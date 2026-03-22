@@ -48,9 +48,7 @@ class TestAgenticCodeGenerator:
         )
         if has_api_key:
             return CodeGenerator()
-        with patch(
-            "agentic_codegen.utils.config.get_llm_client", return_value=MagicMock()
-        ):
+        with patch("agentic_codegen.utils.config.get_llm_client", return_value=MagicMock()):
             return CodeGenerator()
 
     @pytest.fixture
