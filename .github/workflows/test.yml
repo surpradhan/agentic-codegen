@@ -103,4 +103,4 @@ jobs:
     - name: Check distribution
       run: |
         uv pip install twine
-        twine check dist/*
+        uv run twine check dist/*
