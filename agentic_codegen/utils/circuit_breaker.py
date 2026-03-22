@@ -273,8 +273,6 @@ def register_agent_breaker(agent_name: str, **kwargs: Any) -> AgentCircuitBreake
     return agent_registry.register_agent(agent_name, **kwargs)
 
 
-def call_with_breaker(
-    agent_name: str, func: Callable[..., Any], *args: Any, **kwargs: Any
-) -> Any:
+def call_with_breaker(agent_name: str, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
     """Convenience function to call agent with breaker protection."""
     return agent_registry.call_agent(agent_name, func, *args, **kwargs)
