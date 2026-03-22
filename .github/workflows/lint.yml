@@ -107,7 +107,7 @@ jobs:
 
         # Check for built-in modules listed as dependencies
         for builtin in ast difflib json re sys os subprocess; do
-          if grep -q "^$builtin" requirements*.txt; then
+          if grep -qE "^${builtin}([[:space:]>=<!]|$)" requirements*.txt; then
             echo "Error: $builtin is a built-in module, should not be in requirements"
             exit 1
           fi
